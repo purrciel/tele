@@ -56,21 +56,8 @@ func (m RootModel) updateUIMsg(msg tea.Msg) (RootModel, tea.Cmd) {
 				w.SetSize(msg.Width, msg.Height)
 			}
 		}
-		lay := computeLayout(msg.Width, msg.Height, m.chat.ComposerHeight(),
-			m.folderBar != nil && m.folderBar.HasFolders())
-		if lay.hasFolders {
-			m.folderBar.SetSize(lay.folders.Width, lay.folders.Height)
-		}
-		m.chatList.SetSize(lay.chatList.Width, lay.chatList.Height)
-		if m.forum != nil {
-			m.forum.SetSize(lay.chatList.Width, lay.chatList.Height)
-			m.syncTopicListWindow()
-		}
-		// A taller pane shows more rows, so it needs a wider window.
-		m.syncChatListWindow()
-		// The chat pane owns both the message list and the composer, so it is
-		// sized to the full pane content height (messages + composer).
-		m.chat.SetSize(lay.messages.Width, lay.messages.Height+lay.composer.Height)
+		var layoutCmd tea.Cmd
+		m, layoutCmd = m.applyPaneLayout()
 		// An open profile re-wraps its bio to the new width instead of stamping
 		// the one it opened at.
 		var avatarCmd tea.Cmd
@@ -87,7 +74,7 @@ func (m RootModel) updateUIMsg(msg tea.Msg) (RootModel, tea.Cmd) {
 		if m.confirmQuit != nil {
 			m.confirmQuit.SetSize(msg.Width, msg.Height)
 		}
-		return m, tea.Batch(avatarCmd, m.retransmitOnColsChange())
+		return m, tea.Batch(avatarCmd, layoutCmd)
 
 	case retransmitTickMsg:
 		// Only the latest debounce tick performs the retransmit; earlier ones

@@ -97,7 +97,15 @@ func (m RootModel) View() tea.View {
 		var main string
 		var chatPanelLeft, chatBoxW int
 		var chatListLeft, chatListBoxW int
-		if m.folderBar != nil && m.folderBar.HasFolders() {
+		switch {
+		case m.chatListHidden:
+			chatWidth := m.width
+			chatSB := &components.Scrollbar{Info: m.chat.ScrollInfo(), TrackTop: 0, TrackLen: m.chat.MessageListHeight()}
+			chatView := components.RenderBox(m.chat.View(), chatTitle, chatDot, "", "", chatBorder, chatFg, chatWidth, innerH, chatSB)
+			main = chatView
+			chatPanelLeft = 0
+			chatBoxW = chatWidth
+		case m.folderBar != nil && m.folderBar.HasFolders():
 			const sidebarW = 18
 			_, chatlistW, chatW := layout.SplitThree(m.width, sidebarW, 0.30)
 			foldersSB := &components.Scrollbar{Info: m.folderBar.ScrollInfo(), TrackTop: 0, TrackLen: innerH}
@@ -111,7 +119,7 @@ func (m RootModel) View() tea.View {
 			chatBoxW = chatW
 			chatListLeft = sidebarW
 			chatListBoxW = chatlistW
-		} else {
+		default:
 			leftW, rightW := layout.SplitHorizontal(m.width, m.height, 0.30)
 			chatListWidth := leftW - 2*borderSize + 2
 			chatWidth := rightW - 2*borderSize + 2

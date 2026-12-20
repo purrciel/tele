@@ -37,8 +37,9 @@ type StatusBar struct {
 	throttle string
 	// hostAway says the window's host is away and being waited for (#210),
 	// and lasts until it is back, as throttle does.
-	hostAway      string
-	visualHasGaps bool
+	hostAway       string
+	visualHasGaps  bool
+	chatListHidden bool
 }
 
 func NewStatusBar(width int) *StatusBar {
@@ -56,6 +57,7 @@ func (sb *StatusBar) SetKeyMap(km keys.KeyMap) { sb.keyMap = km }
 func (sb *StatusBar) SetAttachStaged(v bool)   { sb.attachStaged = v }
 func (sb *StatusBar) SetPickerOpen(v bool)     { sb.pickerOpen = v }
 func (sb *StatusBar) SetVersion(v string)      { sb.version = v }
+func (sb *StatusBar) SetChatListHidden(v bool) { sb.chatListHidden = v }
 
 func (sb *StatusBar) SetVisualHasGaps(v bool) { sb.visualHasGaps = v }
 
@@ -256,6 +258,7 @@ func (sb *StatusBar) profile() []footerItem {
 		return []footerItem{
 			{kind: fiNav, ctx: keys.ContextFolders, down: keys.ActionDown, up: keys.ActionUp},
 			{kind: fiSingle, ctx: keys.ContextFolders, action: keys.ActionConfirm},
+			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionToggleChatList, labelOverride: "hide"},
 			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionShowHelp},
 			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionQuit},
 		}
@@ -276,22 +279,28 @@ func (sb *StatusBar) profile() []footerItem {
 			{kind: fiSingle, ctx: keys.ContextComposer, action: keys.ActionNormal},
 		}
 	case sb.activePane == "chat":
-		return []footerItem{
+		items := []footerItem{
 			{kind: fiNav, ctx: keys.ContextChat, down: keys.ActionCursorDown, up: keys.ActionCursorUp},
 			{kind: fiNav, ctx: keys.ContextChat, down: keys.ActionScrollHalfDown, up: keys.ActionScrollHalfUp, labelOverride: "scroll"},
 			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionConfirm},
 			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionAttach},
 			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionOpenInViewer},
 			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionCopyMessage},
-			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionShowHelp},
-			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionQuit},
 		}
+		if sb.chatListHidden {
+			items = append(items, footerItem{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionToggleChatList, labelOverride: "show"})
+		}
+		return append(items,
+			footerItem{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionShowHelp},
+			footerItem{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionQuit},
+		)
 	case sb.activePane == "chatlist":
 		return []footerItem{
 			{kind: fiNav, ctx: keys.ContextChatList, down: keys.ActionDown, up: keys.ActionUp},
 			{kind: fiSingle, ctx: keys.ContextChatList, action: keys.ActionConfirm},
 			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionFocusNext},
 			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionChatSearch},
+			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionToggleChatList, labelOverride: "hide"},
 			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionShowHelp},
 			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionQuit},
 		}

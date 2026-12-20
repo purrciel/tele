@@ -43,7 +43,8 @@ func visualIgnores(action keys.Action) bool {
 	switch action {
 	case keys.ActionQuit, keys.ActionDismissToast, keys.ActionShowHelp, keys.ActionShowSettings,
 		keys.ActionLogOut, keys.ActionReloadConfig, keys.ActionReloadThemes, keys.ActionChatSearch,
-		keys.ActionSearch, keys.ActionMessageSearch, keys.ActionMessageSearchAll:
+		keys.ActionSearch, keys.ActionMessageSearch, keys.ActionMessageSearchAll,
+		keys.ActionToggleChatList:
 		return true
 	}
 	return false

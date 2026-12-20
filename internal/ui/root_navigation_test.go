@@ -45,3 +45,16 @@ func TestRoot_ArrowKeysSelectMessages(t *testing.T) {
 	m = next.(ui.RootModel)
 	assert.Equal(t, 12, m.Chat().SelectedMessageID(), "Down selects the newer message")
 }
+
+func TestRoot_EscClosingChatRevealsHiddenChatList(t *testing.T) {
+	m, _ := newRootWithOpenChat(t)
+	m = m.WithFocus(ui.FocusChat)
+	next, _ := m.Update(tea.KeyPressMsg{Code: 'z', Text: "z"})
+	m = next.(ui.RootModel)
+	assert.True(t, m.ChatListHidden())
+
+	next, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
+	m = next.(ui.RootModel)
+	assert.False(t, m.ChatListHidden(), "closing the open chat brings the list back")
+	assert.Equal(t, ui.FocusChatList, m.CurrentFocus())
+}

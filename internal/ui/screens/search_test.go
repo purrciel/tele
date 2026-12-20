@@ -55,6 +55,22 @@ func TestSearch_CursorClamped(t *testing.T) {
 	assert.Equal(t, 0, m.Cursor())
 }
 
+func TestSearch_PageHomeEndKeysMoveCursor(t *testing.T) {
+	chats := make([]project.ChatRow, 20)
+	for i := range chats {
+		chats[i] = project.ChatRow{ID: int64(i + 1), Title: fmt.Sprintf("chat %d", i)}
+	}
+	m := screens.NewSearchModel(chats, 80, 24, keys.DefaultKeyMap())
+	m, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyPgDown})
+	assert.Equal(t, 5, m.Cursor())
+	m, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyEnd})
+	assert.Equal(t, 19, m.Cursor())
+	m, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyPgUp})
+	assert.Equal(t, 14, m.Cursor())
+	m, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyHome})
+	assert.Equal(t, 0, m.Cursor())
+}
+
 func makeForwardChats() []project.ChatRow {
 	return []project.ChatRow{
 		{ID: 1, Title: "Alice", IsUser: true, Unread: 3},

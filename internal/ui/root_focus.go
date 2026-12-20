@@ -20,6 +20,12 @@ func (m RootModel) focusedContext() keys.Context {
 }
 
 func (m RootModel) focusPrev() (tea.Model, tea.Cmd) {
+	if m.chatListHidden {
+		var layoutCmd tea.Cmd
+		m, layoutCmd = m.ensureChatListVisible()
+		result, cmd := m.focusPane(FocusChatList)
+		return result, tea.Batch(layoutCmd, cmd)
+	}
 	hasFolders := m.folderBar != nil && m.folderBar.HasFolders()
 	switch m.focus {
 	case FocusChat:
@@ -36,6 +42,12 @@ func (m RootModel) focusPrev() (tea.Model, tea.Cmd) {
 }
 
 func (m RootModel) focusNext() (tea.Model, tea.Cmd) {
+	if m.chatListHidden {
+		var layoutCmd tea.Cmd
+		m, layoutCmd = m.ensureChatListVisible()
+		result, cmd := m.focusPane(FocusChatList)
+		return result, tea.Batch(layoutCmd, cmd)
+	}
 	hasFolders := m.folderBar != nil && m.folderBar.HasFolders()
 	switch m.focus {
 	case FocusFolders:

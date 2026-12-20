@@ -30,6 +30,9 @@ func TestKeyMap_Resolve_GlobalFallback(t *testing.T) {
 	assert.Equal(t, keys.ActionFocusChat, km.Resolve(keys.ContextChatList, "2"))
 	assert.Equal(t, keys.ActionFocusPrev, km.Resolve(keys.ContextChatList, "left"))
 	assert.Equal(t, keys.ActionFocusNext, km.Resolve(keys.ContextChatList, "right"))
+	assert.Equal(t, keys.ActionToggleChatList, km.Resolve(keys.ContextChatList, "z"))
+	assert.Equal(t, keys.ActionToggleChatList, km.Resolve(keys.ContextChatList, "ctrl+b"))
+	assert.True(t, keys.KnownActions()[keys.ActionToggleChatList])
 }
 
 func TestDefaultKeyMap_DismissToastBinding(t *testing.T) {

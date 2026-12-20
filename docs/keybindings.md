@@ -8,6 +8,7 @@
 | `1` / `h` / `←`           | Focus chat list |
 | `2` / `l` / `→`           | Focus chat      |
 | `Tab` / `Shift+Tab`       | Next / previous pane |
+| `z` / `Ctrl+B`            | Hide or show the chat list (full-width chat) |
 | `q` / `Ctrl+Q` / `Ctrl+C` | Quit            |
 | `?` / `F1`                | Keyboard shortcuts |
 | `,`                       | Settings        |
@@ -119,6 +120,8 @@ The answer covers the whole history, not only what tele has stored.
 | `Enter`        | Search for the query; once it is searched, open the selected result |
 | `↓` / `Ctrl+J` | Next result                                                   |
 | `↑` / `Ctrl+K` | Previous result                                               |
+| `PgDn` / `PgUp` | Next / previous page of results                              |
+| `Home` / `End` | First / last result                                          |
 | `Tab`          | Switch between the open chat and every chat                   |
 | `Esc`          | Close                                                         |
 

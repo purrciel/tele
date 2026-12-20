@@ -426,6 +426,26 @@ func TestMessageSearch_ReopenedTheQueryIsSelected(t *testing.T) {
 	}
 }
 
+func TestMessageSearch_HomeEndPageKeysMoveResults(t *testing.T) {
+	m := screens.NewMessageSearchModel(aliceHere, 100, 40, keys.DefaultKeyMap())
+	m = answered(t, m, "deploy", threeFound()...)
+
+	m = searchKey(m, tea.KeyEnd)
+	_, msg := enter(t, m)
+	require.IsType(t, screens.MessageSearchJump{}, msg)
+	assert.Equal(t, 7, msg.(screens.MessageSearchJump).Found.Message.ID, "End selects the last result")
+
+	m = searchKey(m, tea.KeyHome)
+	_, msg = enter(t, m)
+	require.IsType(t, screens.MessageSearchJump{}, msg)
+	assert.Equal(t, 9, msg.(screens.MessageSearchJump).Found.Message.ID, "Home selects the first result")
+
+	m = searchKey(m, tea.KeyPgDown)
+	_, msg = enter(t, m)
+	require.IsType(t, screens.MessageSearchJump{}, msg)
+	assert.Equal(t, 7, msg.(screens.MessageSearchJump).Found.Message.ID, "PgDn moves to the end of the list")
+}
+
 // Retargeted on another chat, the window goes back to every chat: what it
 // found every chat stays, what it found in the old chat goes, since it would
 // be titled with the new one (#349).

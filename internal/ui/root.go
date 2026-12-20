@@ -44,20 +44,23 @@ const (
 const borderSize = 1
 
 type RootModel struct {
-	ctx       context.Context
-	screen    Screen
-	focus     Focus
-	width     int
-	height    int
-	chatList  *screens.ChatListModel
-	chat      *screens.ChatModel
-	login     screens.LoginModel
-	statusBar *components.StatusBar
-	toasts    *components.ToastStack
-	vimState  *keys.VimState
-	keyMap    keys.KeyMap
-	matcher   *keys.Matcher
-	owner     Owner
+	ctx    context.Context
+	screen Screen
+	focus  Focus
+	// chatListHidden is the full-width chat layout: z hides the chat list
+	// and folders sidebar so the open chat uses the whole window.
+	chatListHidden bool
+	width          int
+	height         int
+	chatList       *screens.ChatListModel
+	chat           *screens.ChatModel
+	login          screens.LoginModel
+	statusBar      *components.StatusBar
+	toasts         *components.ToastStack
+	vimState       *keys.VimState
+	keyMap         keys.KeyMap
+	matcher        *keys.Matcher
+	owner          Owner
 	// chatListSub is the chatlist subscription; chatSub is the open chat's.
 	// Zero means not subscribed.
 	chatListSub project.SubID

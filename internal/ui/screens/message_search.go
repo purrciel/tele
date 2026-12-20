@@ -153,6 +153,19 @@ func (m *MessageSearchModel) Update(msg tea.Msg) (*MessageSearchModel, tea.Cmd) 
 }
 
 func (m *MessageSearchModel) press(km tea.KeyPressMsg) (*MessageSearchModel, tea.Cmd) {
+	// A reopened window starts with the query selected. Backspace clears it and
+	// →/End keeps it to edit; End must not also resolve to "jump to last
+	// result" while the query is still selected.
+	if m.selected {
+		switch km.Code {
+		case tea.KeyBackspace:
+			m.query, m.selected = "", false
+			return m, nil
+		case tea.KeyRight, tea.KeyEnd:
+			m.selected = false
+			return m, nil
+		}
+	}
 	//exhaustive:ignore
 	switch m.keyMap.Resolve(keys.ContextSearch, keys.NormalizeKey(km.String())) {
 	case keys.ActionConfirm:
@@ -168,18 +181,35 @@ func (m *MessageSearchModel) press(km tea.KeyPressMsg) (*MessageSearchModel, tea
 			m.list.MoveUp()
 		}
 		return m, nil
+	case keys.ActionScrollHalfDown:
+		if !m.searching {
+			m.list.MoveBy(m.pageStep())
+			return m, m.askMore()
+		}
+		return m, nil
+	case keys.ActionScrollHalfUp:
+		if !m.searching {
+			m.list.MoveBy(-m.pageStep())
+		}
+		return m, nil
+	case keys.ActionGoTop:
+		if !m.searching {
+			m.list.MoveTop()
+		}
+		return m, nil
+	case keys.ActionGoBottom:
+		if !m.searching {
+			m.list.MoveBottom()
+			return m, m.askMore()
+		}
+		return m, nil
 	case keys.ActionToggleScope:
 		return m, m.toggle()
 	case keys.ActionCancel:
 		return m, func() tea.Msg { return MessageSearchClose{} }
 	}
 	if m.selected {
-		switch {
-		case km.Code == tea.KeyBackspace:
-			m.query, m.selected = "", false
-		case km.Code == tea.KeyRight || km.Code == tea.KeyEnd:
-			m.selected = false
-		case km.Text != "":
+		if km.Text != "" {
 			m.query, m.selected = km.Text, false
 		}
 		return m, nil
@@ -373,6 +403,11 @@ func (m *MessageSearchModel) boxWidth() int {
 func (m *MessageSearchModel) listRows() int {
 	rows := m.height*2/3 - 4 // borders, the query and the line under it
 	return max(rows, 2)
+}
+
+// pageStep is how many results PgUp/PgDn step: one screenful of result rows.
+func (m *MessageSearchModel) pageStep() int {
+	return max((m.listRows()+1)/resultRows, 1)
 }
 
 // resultRows is the rows one result takes: two lines and the blank line

@@ -22,10 +22,15 @@ func (m RootModel) globalAction(action keys.Action) (tea.Model, tea.Cmd, bool) {
 	}
 	switch action {
 	case keys.ActionFocusChatList:
+		var layoutCmd tea.Cmd
+		m, layoutCmd = m.ensureChatListVisible()
 		next, cmd := m.focusPane(FocusChatList)
-		return next, cmd, true
+		return next, tea.Batch(layoutCmd, cmd), true
 	case keys.ActionFocusChat:
 		next, cmd := m.focusPane(FocusChat)
+		return next, cmd, true
+	case keys.ActionToggleChatList:
+		next, cmd := m.toggleChatList()
 		return next, cmd, true
 	case keys.ActionFocusPrev:
 		next, cmd := m.focusPrev()
@@ -35,8 +40,10 @@ func (m RootModel) globalAction(action keys.Action) (tea.Model, tea.Cmd, bool) {
 		return next, cmd, true
 	case keys.ActionFocusFolders:
 		if m.folderBar != nil && m.folderBar.HasFolders() {
+			var layoutCmd tea.Cmd
+			m, layoutCmd = m.ensureChatListVisible()
 			next, cmd := m.focusPane(FocusFolders)
-			return next, cmd, true
+			return next, tea.Batch(layoutCmd, cmd), true
 		}
 		return m, nil, true
 	case keys.ActionQuit:
@@ -371,8 +378,12 @@ func (m RootModel) handleMainKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.owner.Unsubscribe(m.chatSub)
 			m.chatSub = 0
 		}
+		var showCmd tea.Cmd
+		if m.chatListHidden {
+			m, showCmd = m.ensureChatListVisible()
+		}
 		result, cmd := m.focusPane(FocusChatList)
-		return result, tea.Batch(draftFlush, cmd)
+		return result, tea.Batch(draftFlush, showCmd, cmd)
 	}
 
 	// ActionOpenInViewer (o) opens the message's content. A message can hold

@@ -146,6 +146,18 @@ func (m *FilePickerModel) Update(msg tea.Msg) (*FilePickerModel, tea.Cmd) {
 	case tea.KeyUp:
 		m.moveUp()
 		return m, nil
+	case tea.KeyPgDown:
+		m.list.MoveBy(filePickerMaxRows * 2 / 3)
+		return m, nil
+	case tea.KeyPgUp:
+		m.list.MoveBy(-filePickerMaxRows * 2 / 3)
+		return m, nil
+	case tea.KeyHome:
+		m.list.MoveTop()
+		return m, nil
+	case tea.KeyEnd:
+		m.list.MoveBottom()
+		return m, nil
 	}
 	switch keys.NormalizeKey(kp.String()) {
 	case "ctrl+j":

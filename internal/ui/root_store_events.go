@@ -64,16 +64,9 @@ func (m RootModel) handleChatListDelta(d *project.ChatListDelta) (RootModel, tea
 // around it. The folders travel with the chat list (#309).
 func (m *RootModel) setFolders(filters []domain.FolderFilter) tea.Cmd {
 	m.folderBar.SetFolders(filters)
-	if m.width > 0 && m.height > 0 {
-		lay := computeLayout(m.width, m.height, m.chat.ComposerHeight(),
-			m.folderBar.HasFolders())
-		if lay.hasFolders {
-			m.folderBar.SetSize(lay.folders.Width, lay.folders.Height)
-		}
-		m.chatList.SetSize(lay.chatList.Width, lay.chatList.Height)
-		m.chat.SetSize(lay.messages.Width, lay.messages.Height+lay.composer.Height)
-	}
-	return m.retransmitOnColsChange()
+	updated, cmd := m.applyPaneLayout()
+	*m = updated
+	return cmd
 }
 
 // handleIncoming follows the reorder: the row flashes so the eye can track a

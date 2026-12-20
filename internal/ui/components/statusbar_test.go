@@ -179,6 +179,22 @@ func TestStatusBar_ChatInsertHints(t *testing.T) {
 	assert.Contains(t, view, "esc normal")
 }
 
+func TestStatusBar_ZenModeHints(t *testing.T) {
+	km := keys.DefaultKeyMap()
+	sb := components.NewStatusBar(160)
+	sb.SetKeyMap(km)
+	sb.SetActivePane("chatlist")
+	sb.SetMode(keys.ModeNormal)
+	assert.Contains(t, strip(sb.View()), "z hide")
+
+	sb = components.NewStatusBar(160)
+	sb.SetKeyMap(km)
+	sb.SetActivePane("chat")
+	sb.SetMode(keys.ModeNormal)
+	sb.SetChatListHidden(true)
+	assert.Contains(t, strip(sb.View()), "z show")
+}
+
 func TestStatusBar_NoKeyMap_NoHints(t *testing.T) {
 	sb := components.NewStatusBar(80)
 	sb.SetActivePane("chatlist")

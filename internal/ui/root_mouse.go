@@ -28,8 +28,7 @@ func rectContains(r components.Rect, x, y int) bool {
 // coordinates local to that region's content rect. Returns regionNone for
 // borders, the status bar gaps, or anywhere outside a pane.
 func (m RootModel) hitTest(x, y int) (region, int, int) {
-	lay := computeLayout(m.width, m.height, m.chat.ComposerHeight(),
-		m.folderBar != nil && m.folderBar.HasFolders())
+	lay := m.layout()
 	switch {
 	case lay.hasFolders && rectContains(lay.folders, x, y):
 		return regionFolders, x - lay.folders.Left, y - lay.folders.Top

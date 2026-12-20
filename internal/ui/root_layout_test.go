@@ -65,3 +65,48 @@ func TestWindowSize_SetsPaneSizesFromLayout(t *testing.T) {
 	// The chat list's content height must equal the layout it will be hit-tested against.
 	assert.Equal(t, lay.chatList.Height, rm.chatList.Height())
 }
+
+func TestComputeLayout_HiddenChatList(t *testing.T) {
+	lay := computeLayoutWith(100, 30, 3, true, true)
+	assert.False(t, lay.hasFolders)
+	assert.Zero(t, lay.chatList.Width)
+	assert.Zero(t, lay.chatList.Height)
+	assert.Equal(t, 1, lay.messages.Left)
+	assert.Equal(t, 98, lay.messages.Width)
+	assert.Equal(t, 24, lay.messages.Height)
+	assert.Equal(t, 1, lay.composer.Left)
+	assert.Equal(t, 98, lay.composer.Width)
+}
+
+func TestRoot_ToggleChatList_ExpandsChatAndFocusesIt(t *testing.T) {
+	m := newSizedRoot(t, 100, 30).WithFocus(FocusChatList)
+	before := m.layout()
+
+	next, _ := m.Update(tea.KeyPressMsg{Code: 'z', Text: "z"})
+	m = next.(RootModel)
+
+	assert.True(t, m.ChatListHidden())
+	assert.Equal(t, FocusChat, m.focus, "hiding the chat list moves focus into the chat")
+	lay := m.layout()
+	assert.Equal(t, 98, lay.messages.Width)
+	assert.Greater(t, lay.messages.Width, before.messages.Width)
+	r, _, _ := m.hitTest(3, 2)
+	assert.Equal(t, regionMessages, r, "the left edge now belongs to the chat")
+
+	next, _ = m.Update(tea.KeyPressMsg{Code: 'z', Text: "z"})
+	m = next.(RootModel)
+	assert.False(t, m.ChatListHidden())
+	assert.Equal(t, before.messages.Width, m.layout().messages.Width)
+}
+
+func TestRoot_TabRevealsHiddenChatList(t *testing.T) {
+	m := newSizedRoot(t, 100, 30).WithFocus(FocusChat)
+	next, _ := m.Update(tea.KeyPressMsg{Code: 'z', Text: "z"})
+	m = next.(RootModel)
+	assert.True(t, m.ChatListHidden())
+
+	next, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+	m = next.(RootModel)
+	assert.False(t, m.ChatListHidden(), "Tab brings the chat list back")
+	assert.Equal(t, FocusChatList, m.focus)
+}

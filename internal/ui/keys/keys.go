@@ -18,14 +18,15 @@ const (
 )
 
 const (
-	ActionFocusChatList Action = "focus_chatlist"
-	ActionFocusChat     Action = "focus_chat"
-	ActionFocusFolders  Action = "focus_folders"
-	ActionFocusPrev     Action = "focus_prev"
-	ActionFocusNext     Action = "focus_next"
-	ActionQuit          Action = "quit"
-	ActionDismissToast  Action = "dismiss_toast"
-	ActionShowHelp      Action = "show_help"
+	ActionFocusChatList  Action = "focus_chatlist"
+	ActionFocusChat      Action = "focus_chat"
+	ActionFocusFolders   Action = "focus_folders"
+	ActionFocusPrev      Action = "focus_prev"
+	ActionFocusNext      Action = "focus_next"
+	ActionToggleChatList Action = "toggle_chat_list"
+	ActionQuit           Action = "quit"
+	ActionDismissToast   Action = "dismiss_toast"
+	ActionShowHelp       Action = "show_help"
 	// ActionShowSettings opens the settings overlay: everything tele can be
 	// configured with, in the order the config file has it.
 	ActionShowSettings Action = "show_settings"
@@ -57,6 +58,8 @@ func DefaultKeyMap() KeyMap {
 			"0":         ActionFocusFolders,
 			"1":         ActionFocusChatList,
 			"2":         ActionFocusChat,
+			"z":         ActionToggleChatList,
+			"ctrl+b":    ActionToggleChatList,
 			"h":         ActionFocusPrev,
 			"l":         ActionFocusNext,
 			"left":      ActionFocusPrev,
@@ -207,6 +210,10 @@ func DefaultKeyMap() KeyMap {
 			"ctrl+j": ActionDown,
 			"up":     ActionUp,
 			"ctrl+k": ActionUp,
+			"pgdown": ActionScrollHalfDown,
+			"pgup":   ActionScrollHalfUp,
+			"home":   ActionGoTop,
+			"end":    ActionGoBottom,
 			"tab":    ActionToggleScope,
 		},
 		// ContextProfile is the profile overlay's own context. It borrows the

@@ -44,6 +44,22 @@ func TestListView_SkipsNonSelectable(t *testing.T) {
 	assert.Equal(t, 2, l.Cursor())
 }
 
+func TestListView_MoveByTopBottom(t *testing.T) {
+	l := components.NewListView(false)
+	l.SetSelectable(func(i int) bool { return i != 0 && i != 9 }) // headers/separators
+	l.SetCount(10)
+	l.MoveBy(5)
+	assert.Equal(t, 6, l.Cursor(), "starts on row 1 after skipping the header, then moves 5")
+	l.MoveBy(100)
+	assert.Equal(t, 8, l.Cursor(), "MoveBy clamps to the last selectable row")
+	l.MoveTop()
+	assert.Equal(t, 1, l.Cursor(), "MoveTop skips an unselectable start")
+	l.MoveBottom()
+	assert.Equal(t, 8, l.Cursor(), "MoveBottom skips an unselectable end")
+	l.MoveBy(-100)
+	assert.Equal(t, 1, l.Cursor())
+}
+
 func TestListView_SetCount_LandsOnNearestSelectable(t *testing.T) {
 	l := components.NewListView(false)
 	l.SetSelectable(func(i int) bool { return i == 2 })

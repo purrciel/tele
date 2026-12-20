@@ -96,6 +96,37 @@ func (l *ListView) nearestSelectable(i int) int {
 func (l *ListView) MoveDown() { l.move(1) }
 func (l *ListView) MoveUp()   { l.move(-1) }
 
+// MoveBy moves the cursor delta rows without wrapping, clamped to the list and
+// skipping unselectable rows.
+func (l *ListView) MoveBy(delta int) {
+	if l.count == 0 || delta == 0 {
+		return
+	}
+	target := l.cursor + delta
+	if target < 0 {
+		target = 0
+	}
+	if target >= l.count {
+		target = l.count - 1
+	}
+	l.cursor = l.nearestSelectable(target)
+}
+
+// MoveTop and MoveBottom jump to the first and last selectable row.
+func (l *ListView) MoveTop() {
+	if l.count == 0 {
+		return
+	}
+	l.cursor = l.nearestSelectable(0)
+}
+
+func (l *ListView) MoveBottom() {
+	if l.count == 0 {
+		return
+	}
+	l.cursor = l.nearestSelectable(l.count - 1)
+}
+
 func (l *ListView) move(dir int) {
 	if l.count == 0 {
 		return

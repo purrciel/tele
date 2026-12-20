@@ -384,6 +384,18 @@ func (m *SearchModel) Update(msg tea.Msg) (*SearchModel, tea.Cmd) {
 	case tea.KeyUp:
 		m.list.MoveUp()
 		return m, nil
+	case tea.KeyPgDown:
+		m.list.MoveBy(searchMaxResults * 2 / 3)
+		return m, nil
+	case tea.KeyPgUp:
+		m.list.MoveBy(-searchMaxResults * 2 / 3)
+		return m, nil
+	case tea.KeyHome:
+		m.list.MoveTop()
+		return m, nil
+	case tea.KeyEnd:
+		m.list.MoveBottom()
+		return m, nil
 	default:
 		// NormalizeKey remaps non-Latin layouts (e.g. Russian ctrl+о → ctrl+j) so
 		// list navigation works regardless of keyboard layout.

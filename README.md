@@ -408,6 +408,7 @@ The first launch, the service, the app key and upgrading from 1.11: [docs/gettin
 | `PgDn` / `PgUp` (or `ctrl+d` / `ctrl+u`) | Scroll messages               |
 | `Home` / `End`      | Jump to the top / newest messages                 |
 | `Tab` / `Shift+Tab` | Switch pane                                       |
+| `z` / `Ctrl+B`      | Hide or show the chat list (full-width chat)      |
 | `Enter`             | Open a chat / start writing                       |
 | `i` / `a`           | Compose message                                   |
 | `r`                 | Reply                                             |
