@@ -182,6 +182,9 @@ func (m RootModel) View() tea.View {
 		if m.profile != nil {
 			content = overlayCenter(dimBackground(content), m.profile.View(), m.width, m.height)
 		}
+		if m.palette != nil {
+			content = overlayCenter(dimBackground(content), m.palette.View(), m.width, m.height)
+		}
 		if m.logOut != nil {
 			content = m.logOutView(content)
 		}

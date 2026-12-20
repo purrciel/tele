@@ -429,6 +429,7 @@ The first launch, the service, the app key and upgrading from 1.11: [docs/gettin
 | `,`                 | Settings                                          |
 | `g L`               | Log out                                           |
 | `?` / `F1`          | Keyboard shortcuts                                |
+| `Ctrl+P`            | Command palette: search and run commands/actions   |
 | `q`                 | Quit                                              |
 
 Full reference: [docs/keybindings.md](docs/keybindings.md)

@@ -27,6 +27,8 @@ const (
 	ActionQuit           Action = "quit"
 	ActionDismissToast   Action = "dismiss_toast"
 	ActionShowHelp       Action = "show_help"
+	// ActionCommandPalette opens the searchable command palette.
+	ActionCommandPalette Action = "command_palette"
 	// ActionShowSettings opens the settings overlay: everything tele can be
 	// configured with, in the order the config file has it.
 	ActionShowSettings Action = "show_settings"
@@ -72,6 +74,7 @@ func DefaultKeyMap() KeyMap {
 			"ctrl+x":    ActionDismissToast,
 			"?":         ActionShowHelp,
 			"f1":        ActionShowHelp,
+			"ctrl+p":    ActionCommandPalette,
 			",":         ActionShowSettings,
 			"g L":       ActionLogOut,
 			// The chat pane binds / to its own search, which wins there (#132).

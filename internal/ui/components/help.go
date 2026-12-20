@@ -63,7 +63,7 @@ var actionDisplayOrder = []keys.Action{
 	keys.ActionArchive, keys.ActionUnarchive, keys.ActionAddToFolder, keys.ActionAttach,
 	keys.ActionPasteImage, keys.ActionToggleSendAs, keys.ActionCancelUpload,
 	keys.ActionDelete, keys.ActionDeleteRevoke, keys.ActionDeleteMe,
-	keys.ActionDismissToast, keys.ActionShowHelp, keys.ActionCancel, keys.ActionQuit,
+	keys.ActionDismissToast, keys.ActionShowHelp, keys.ActionCommandPalette, keys.ActionCancel, keys.ActionQuit,
 }
 
 // navPairs are (down, up) actions collapsed into one "downKey/upKey" row.
@@ -188,6 +188,7 @@ func quickStartSection(km keys.KeyMap) helpSection {
 		{Key: join(key(keys.ContextGlobal, keys.ActionFocusNext), key(keys.ContextGlobal, keys.ActionFocusPrev)), Desc: "switch pane"},
 		{Key: key(keys.ContextChat, keys.ActionConfirm), Desc: "open a chat or start writing"},
 		{Key: key(keys.ContextChat, keys.ActionNormal), Desc: "leave writing or go back"},
+		{Key: key(keys.ContextGlobal, keys.ActionCommandPalette), Desc: "search and run commands and actions"},
 		{Key: key(keys.ContextGlobal, keys.ActionShowHelp), Desc: "show this help"},
 	}
 	if q := key(keys.ContextGlobal, keys.ActionQuit); q != "" {

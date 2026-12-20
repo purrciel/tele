@@ -244,6 +244,10 @@ func TestCanvas_OverlaysHaveNoHoles(t *testing.T) {
 		{"reaction-picker", func(t testing.TB, m ui.RootModel) ui.RootModel {
 			return pressKey('t')(t, focusChat(t, m))
 		}},
+		{"command-palette", func(t testing.TB, m ui.RootModel) ui.RootModel {
+			next, _ := m.Update(tea.KeyPressMsg{Code: 'p', Mod: tea.ModCtrl})
+			return next.(ui.RootModel)
+		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			m := tc.open(t, newPopulatedRoot(t, 120, 40))

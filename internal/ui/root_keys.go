@@ -119,6 +119,19 @@ func (m RootModel) handleMainKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 	}
+	// The command palette owns all keys while it is open.
+	if m.palette != nil {
+		newPalette, chosen, open := m.palette.Update(msg)
+		m.palette = newPalette
+		if !open {
+			m.palette = nil
+		}
+		if chosen != "" {
+			next, cmd := m.runPaletteCommand(chosen)
+			return next, cmd
+		}
+		return m, nil
+	}
 	// While the help modal is open it owns all keys.
 	if m.help != nil {
 		newHelp, open := m.help.Update(msg)
@@ -213,6 +226,12 @@ func (m RootModel) handleMainKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		newPicker, cmd := m.filePicker.Update(msg)
 		m.filePicker = newPicker
 		return m, cmd
+	}
+
+	// Ctrl+P opens the command palette from anywhere, including while the
+	// composer holds insert mode (where the normal global bindings are bypassed).
+	if m.keyMap.Resolve(keys.ContextGlobal, keyStr) == keys.ActionCommandPalette {
+		return m.openCommandPalette()
 	}
 
 	// In insert mode, bypass global bindings and pass key directly to chat/composer

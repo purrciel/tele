@@ -74,6 +74,9 @@ func (m RootModel) updateUIMsg(msg tea.Msg) (RootModel, tea.Cmd) {
 		if m.confirmQuit != nil {
 			m.confirmQuit.SetSize(msg.Width, msg.Height)
 		}
+		if m.palette != nil {
+			m.palette.SetSize(msg.Width, msg.Height)
+		}
 		return m, tea.Batch(avatarCmd, layoutCmd)
 
 	case retransmitTickMsg:
@@ -264,6 +267,17 @@ func (m RootModel) updateUIMsg(msg tea.Msg) (RootModel, tea.Cmd) {
 			return m, cmd
 		}
 		if m.screen != ScreenMain {
+			return m, nil
+		}
+		if m.palette != nil {
+			newPalette, chosen, open := m.palette.Update(msg)
+			m.palette = newPalette
+			if !open {
+				m.palette = nil
+			}
+			if chosen != "" {
+				return m.runPaletteCommand(chosen)
+			}
 			return m, nil
 		}
 		if m.searchModel != nil {

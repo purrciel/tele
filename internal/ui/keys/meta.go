@@ -58,6 +58,7 @@ var defaultLabels = map[Action]Label{
 	ActionQuit:           {Short: "quit"},
 	ActionDismissToast:   {Short: "dismiss", Long: "dismiss toast"},
 	ActionShowHelp:       {Short: "help", Long: "keyboard shortcuts"},
+	ActionCommandPalette: {Short: "commands", Long: "command palette"},
 	ActionShowSettings:   {Short: "settings", Long: "what tele can be configured with"},
 	ActionLogOut:         {Short: "log out", Long: "log out of this account"},
 	ActionReloadConfig:   {Short: "reload", Long: "re-read the config and theme files"},

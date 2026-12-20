@@ -10,6 +10,7 @@
 | `Tab` / `Shift+Tab`       | Next / previous pane |
 | `z` / `Ctrl+B`            | Hide or show the chat list (full-width chat) |
 | `q` / `Ctrl+Q` / `Ctrl+C` | Quit            |
+| `Ctrl+P`                  | Command palette: search and run commands and actions |
 | `?` / `F1`                | Keyboard shortcuts |
 | `,`                       | Settings        |
 | `/`                       | Search chats (in the chat pane, `/` searches its messages) |
@@ -21,6 +22,12 @@
 On the login screen only `Ctrl+Q` and `Ctrl+C` quit, at every step, including while tele is still connecting.
 A bare `q` is typed into the field.
 A quit you rebind works there only if it uses `ctrl` or `alt`.
+
+## Command palette
+
+`Ctrl+P` opens a searchable list of commands and actions for the focused pane, including while writing a message.
+Type to filter (English or Russian words both match), move with `↑`/`↓`, `PgUp`/`PgDn`, `Home`/`End`, run with `Enter`, and close with `Esc`.
+In the chat pane it offers reply, edit, react, forward, copy, delete, open/download media and more; in the chat list it offers opening the chat, profile, read/unread, mute, archive and the chat menu.
 
 ## Chat list
 

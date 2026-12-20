@@ -212,6 +212,7 @@ type RootModel struct {
 	kittyResetPending bool
 	kittyCap          int // max live placements; from config, 0 → default
 	searchModel       *screens.SearchModel
+	palette           *components.CommandPalette
 	// messageSearch is the open message search window, one of those
 	// searchMemory keeps (#349).
 	messageSearch *screens.MessageSearchModel
@@ -520,6 +521,10 @@ func (m RootModel) MentionPopupOpen() bool       { return m.mentionPopup != nil 
 func (m RootModel) OpenPickerOpen() bool         { return m.openPicker != nil }
 func (m RootModel) FilePickerOpen() bool         { return m.filePicker != nil }
 func (m RootModel) ProfileOpen() bool            { return m.profile != nil }
+func (m RootModel) PaletteOpen() bool            { return m.palette != nil }
+
+// Palette is the open command palette, nil when none is.
+func (m RootModel) Palette() *components.CommandPalette { return m.palette }
 
 // Profile is the open profile overlay, nil when none is. Tests read what it drew.
 func (m RootModel) Profile() *components.Profile { return m.profile }
