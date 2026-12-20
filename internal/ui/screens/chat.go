@@ -473,7 +473,8 @@ func (m *ChatModel) ComposerPlaceholder() string { return m.composer.Placeholder
 // refreshPlaceholder recomputes the composer placeholder from the current focus
 // and reply/edit/attachment state and pushes it to the composer.
 //
-//   - blurred + empty -> action hint "Press <write-key> to write…"
+//   - blurred + empty -> action hint "Press <write-key> to write…", preferring
+//     Enter (ActionConfirm) since that opens the composer in the default map
 //   - focused + empty -> context text: edit > reply > attachment > default
 func (m *ChatModel) refreshPlaceholder() {
 	var ph string
@@ -490,13 +491,17 @@ func (m *ChatModel) refreshPlaceholder() {
 		case m.composer.HasAttachment():
 			ph = "Add a caption…"
 		default:
-			ph = "Message"
+			ph = "Write a message…"
 		}
 	} else {
-		if key := m.keyMap.KeyFor(keys.ContextChat, keys.ActionInsert); key != "" {
-			ph = "Press " + key + " to write…"
+		key := m.keyMap.KeyFor(keys.ContextChat, keys.ActionConfirm)
+		if key == "" {
+			key = m.keyMap.KeyFor(keys.ContextChat, keys.ActionInsert)
+		}
+		if key != "" {
+			ph = "Press " + components.DisplayKey(key) + " to write…"
 		} else {
-			ph = "Message"
+			ph = "Write a message…"
 		}
 	}
 	m.composer.SetPlaceholder(ph)

@@ -45,7 +45,7 @@ var defaultLabels = map[Action]Label{
 	ActionScrollHalfDown: {Short: "half down", Long: "half page down"},
 	// Mode / confirm / cancel.
 	ActionInsert:  {Short: "write"},
-	ActionNormal:  {Short: "normal", Long: "normal mode"},
+	ActionNormal:  {Short: "back", Long: "leave writing / go back"},
 	ActionConfirm: {Short: "select"},
 	ActionCancel:  {Short: "close"},
 	// Pane focus / app (global).

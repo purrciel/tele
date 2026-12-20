@@ -250,7 +250,7 @@ keybindings:
 | `text_on_selected`       | текст поверх `surface_selected`                                                   |
 | `text_on_selected_muted` | второстепенный текст поверх `surface_selected`                                    |
 | `text_on_toast`          | текст тоста                                                                       |
-| `text_mode_label`        | метка NORMAL/INSERT                                                               |
+| `text_mode_label`        | метка NAV/WRITE                                                                   |
 | `text_code`              | код в строке и блоки кода                                                         |
 
 `text` занимает самую большую цветную область на экране, и именно она решает, узнаётся ли тема.
@@ -308,10 +308,10 @@ background: "#1e1e2e" # accepted: the chain supplies text
 | -------------------- | ---------------------------------------------------------------------------------------------- |
 | `accent`             | на фоне терминала: подсказки фото, видео и поиска, у которых нет панели позади                 |
 | `accent_on_surface`  | на панели, которую закрашивает приложение: окно справки, всплывающие меню, номера в выборе, действие в тосте |
-| `accent_status_bar`  | на строке состояния в режиме NORMAL                                                            |
-| `accent_insert`      | на строке состояния в режиме INSERT                                                            |
-| `accent_mode_normal` | заливка метки NORMAL                                                                           |
-| `accent_mode_insert` | заливка метки INSERT                                                                           |
+| `accent_status_bar`  | на строке состояния в режиме NAV                                                               |
+| `accent_insert`      | на строке состояния в режиме WRITE                                                             |
+| `accent_mode_normal` | заливка метки NAV                                                                              |
+| `accent_mode_insert` | заливка метки WRITE                                                                            |
 
 Если ваша тема рисует тёмную строку состояния под светлым терминалом (как `tele-light`), оставьте `accent_status_bar` и `accent_insert` светлыми.
 Это единственные два акцента, чей фон не следует за терминалом.

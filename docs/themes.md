@@ -240,7 +240,7 @@ What each one paints:
 | `text_on_selected`       | text over `surface_selected`                                                      |
 | `text_on_selected_muted` | secondary text over `surface_selected`                                            |
 | `text_on_toast`          | toast body                                                                        |
-| `text_mode_label`        | the NORMAL/INSERT label                                                           |
+| `text_mode_label`        | the NAV/WRITE label                                                               |
 | `text_code`              | inline code and code blocks                                                       |
 
 `text` is the largest area of colour on screen and the one that decides whether a theme reads as itself.
@@ -297,10 +297,10 @@ There are three accents because the accent is drawn on three different backgroun
 | -------------------- | ---------------------------------------------------------------------------------------------- |
 | `accent`             | on the terminal background: the photo, video and search hints, which have no panel behind them |
 | `accent_on_surface`  | on a panel the app paints: help modal, popup menus, picker numbers, toast action               |
-| `accent_status_bar`  | on the status bar, in NORMAL                                                                   |
-| `accent_insert`      | on the status bar, in INSERT                                                                   |
-| `accent_mode_normal` | NORMAL label fill                                                                              |
-| `accent_mode_insert` | INSERT label fill                                                                              |
+| `accent_status_bar`  | on the status bar, in NAV                                                                      |
+| `accent_insert`      | on the status bar, in WRITE                                                                    |
+| `accent_mode_normal` | NAV label fill                                                                                 |
+| `accent_mode_insert` | WRITE label fill                                                                               |
 
 If your theme paints a dark status bar under a light terminal, as `tele-light` does, keep `accent_status_bar` and `accent_insert` light.
 They are the only two accents whose background does not follow the terminal.

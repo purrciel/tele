@@ -373,7 +373,7 @@ func TestVisual_HintsOfARangeOfferCopyWithNames(t *testing.T) {
 	m = pressKeys(m, "V", "k")
 
 	bar := ansi.Strip(m.View().Content)
-	assert.Contains(t, bar, "VISUAL")
+	assert.Contains(t, bar, "SELECT")
 	assert.Contains(t, bar, hintLine("y copy", "Y copy with names", "m mark", "V range", "esc exit"))
 }
 
@@ -447,13 +447,13 @@ func TestVisual_AnAlbumIsCopiedAsOneItem(t *testing.T) {
 
 func TestVisual_StatusBarShowsVisualUntilItEnds(t *testing.T) {
 	m, _ := visualRoot(t, visualMessages(3)...)
-	assert.Contains(t, m.View().Content, "NORMAL")
+	assert.Contains(t, m.View().Content, "NAV")
 
 	m = pressKeys(m, "V")
-	assert.Contains(t, m.View().Content, "VISUAL")
+	assert.Contains(t, m.View().Content, "SELECT")
 
 	m = leaveWithEsc(m)
-	assert.Contains(t, m.View().Content, "NORMAL")
+	assert.Contains(t, m.View().Content, "NAV")
 }
 
 func hintLine(hints ...string) string {

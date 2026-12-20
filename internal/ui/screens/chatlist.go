@@ -110,9 +110,9 @@ func rowIndicators(c project.ChatRow, base lipgloss.Style) string {
 	var unread string
 	switch {
 	case c.Unread > 0:
-		unread = base.Render(formatUnread(c.Unread))
+		unread = base.Bold(true).Render(formatUnread(c.Unread))
 	case c.UnreadMark:
-		unread = base.Render("[•]")
+		unread = base.Bold(true).Render("[•]")
 	}
 	var reaction string
 	if c.Reactions > 0 {
@@ -276,7 +276,7 @@ func (m *ChatListModel) View() string {
 		// — which is the presence dot, or the unread badge, or a highlighted
 		// title. On a selected row that reads as the highlight tearing halfway
 		// across, and on an unselected one as a hole in the canvas.
-		base := rowBase(i == m.cursor && m.focused, i == activeIdx)
+		base := rowBase(i == m.cursor && m.focused, i == activeIdx, row.Muted, row.Unread > 0 || row.UnreadMark)
 
 		badge := rowIndicators(row, base)
 
@@ -301,13 +301,18 @@ func (m *ChatListModel) View() string {
 }
 
 // rowBase is a list row's own style: the selection fill under a focused
-// cursor, bold for the open row, body text otherwise.
-func rowBase(selected, active bool) lipgloss.Style {
+// cursor, bold for the open or unread row, muted for a muted chat, body text
+// otherwise.
+func rowBase(selected, active, muted, unread bool) lipgloss.Style {
 	base := theme.S().Body
 	switch {
 	case selected:
 		base = theme.S().SelectedChat
 	case active:
+		base = theme.S().BodyBold
+	case muted:
+		base = theme.S().MutedChat
+	case unread:
 		base = theme.S().BodyBold
 	}
 	return base.Inline(true)

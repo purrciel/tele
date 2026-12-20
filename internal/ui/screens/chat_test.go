@@ -50,8 +50,8 @@ func TestChatComposerPlaceholder(t *testing.T) {
 
 	// Focused + empty => context text (default).
 	m.FocusComposer()
-	if got := m.ComposerPlaceholder(); got != "Message" {
-		t.Fatalf("focused default placeholder = %q, want %q", got, "Message")
+	if got := m.ComposerPlaceholder(); got != "Write a message…" {
+		t.Fatalf("focused default placeholder = %q, want %q", got, "Write a message…")
 	}
 
 	// Reply context (focused).

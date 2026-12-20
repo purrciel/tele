@@ -121,7 +121,7 @@ func (m *TopicListModel) View() string {
 			lines = append(lines, "")
 			continue
 		}
-		base := rowBase(i == m.cursor && m.focused, i == activeIdx)
+		base := rowBase(i == m.cursor && m.focused, i == activeIdx, row.Muted, row.Unread > 0)
 		lead := "  "
 		if i == activeIdx {
 			lead = "▶ "

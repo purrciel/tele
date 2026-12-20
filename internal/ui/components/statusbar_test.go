@@ -27,13 +27,13 @@ func fgSeq(c color.Color) string {
 func TestStatusBar_NormalMode(t *testing.T) {
 	sb := components.NewStatusBar(80)
 	sb.SetMode(keys.ModeNormal)
-	assert.Contains(t, strip(sb.View()), "NORMAL")
+	assert.Contains(t, strip(sb.View()), "NAV")
 }
 
 func TestStatusBar_InsertMode(t *testing.T) {
 	sb := components.NewStatusBar(80)
 	sb.SetMode(keys.ModeInsert)
-	assert.Contains(t, strip(sb.View()), "INSERT")
+	assert.Contains(t, strip(sb.View()), "WRITE")
 }
 
 func TestStatusBar_StatusText(t *testing.T) {
@@ -97,7 +97,7 @@ func TestStatusBar_ComposerHints_SendNormal(t *testing.T) {
 	sb.SetMode(keys.ModeInsert)
 	out := strip(sb.View())
 	assert.Contains(t, out, "send")
-	assert.Contains(t, out, "normal")
+	assert.Contains(t, out, "back")
 	assert.Contains(t, out, "ctrl+v paste image")
 }
 
@@ -176,7 +176,7 @@ func TestStatusBar_ChatInsertHints(t *testing.T) {
 	sb.SetMode(keys.ModeInsert)
 	view := strip(sb.View())
 	assert.Contains(t, view, "send ↵")
-	assert.Contains(t, view, "esc normal")
+	assert.Contains(t, view, "esc back")
 }
 
 func TestStatusBar_ZenModeHints(t *testing.T) {
@@ -193,6 +193,17 @@ func TestStatusBar_ZenModeHints(t *testing.T) {
 	sb.SetMode(keys.ModeNormal)
 	sb.SetChatListHidden(true)
 	assert.Contains(t, strip(sb.View()), "z show")
+}
+
+func TestStatusBar_ChatAt80KeepsHelpAndQuit(t *testing.T) {
+	sb := components.NewStatusBar(80)
+	sb.SetKeyMap(keys.DefaultKeyMap())
+	sb.SetActivePane("chat")
+	sb.SetMode(keys.ModeNormal)
+	view := strip(sb.View())
+	assert.Contains(t, view, "? help")
+	assert.Contains(t, view, "quit")
+	assert.NotContains(t, view, "…", "hints fit whole instead of cutting a word")
 }
 
 func TestStatusBar_NoKeyMap_NoHints(t *testing.T) {
@@ -320,12 +331,12 @@ func TestStatusBar_VersionHiddenWhenNoRoom(t *testing.T) {
 
 	line := strip(sb.View())
 	assert.NotContains(t, line, "v1.2.3")
-	assert.Contains(t, line, "NORMAL", "left side must survive intact")
+	assert.Contains(t, line, "NAV", "left side must survive intact")
 }
 
 func TestStatusBar_NoVersionSetRendersNothing(t *testing.T) {
 	sb := components.NewStatusBar(80)
 	sb.SetMode(keys.ModeNormal)
 
-	assert.Equal(t, "NORMAL", strings.TrimSpace(strip(sb.View())))
+	assert.Equal(t, "NAV", strings.TrimSpace(strip(sb.View())))
 }

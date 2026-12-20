@@ -112,13 +112,13 @@ func (sb *StatusBar) TickDownloadSpinner() {
 
 func (sb *StatusBar) View() string {
 	modeStyle := theme.S().ModeNormal
-	label := "NORMAL"
+	label := "NAV"
 	switch sb.mode {
 	case keys.ModeInsert:
 		modeStyle = theme.S().ModeInsert
-		label = "INSERT"
+		label = "WRITE"
 	case keys.ModeVisual:
-		label = "VISUAL"
+		label = "SELECT"
 	}
 
 	segs := []string{modeStyle.Render(label)}
@@ -285,7 +285,11 @@ func (sb *StatusBar) profile() []footerItem {
 			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionConfirm},
 			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionAttach},
 			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionOpenInViewer},
-			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionCopyMessage},
+		}
+		// Copy is useful but not essential; on a narrow bar dropping it keeps
+		// help and quit visible instead of truncating them away.
+		if sb.width >= 90 {
+			items = append(items, footerItem{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionCopyMessage})
 		}
 		if sb.chatListHidden {
 			items = append(items, footerItem{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionToggleChatList, labelOverride: "show"})
@@ -522,8 +526,8 @@ func applyAccent(text string, spans []span, base, accent lipgloss.Style) string 
 	return b.String()
 }
 
-// accentStyle returns the key-accent style for the current vim mode: the accent
-// in NORMAL, the insert accent in INSERT, both over the bar background.
+// accentStyle returns the key-accent style for the current mode: the accent in
+// NAV, the insert accent in WRITE, both over the bar background.
 func (sb *StatusBar) accentStyle() lipgloss.Style {
 	fg := theme.T().AccentStatusBar
 	if sb.mode == keys.ModeInsert {

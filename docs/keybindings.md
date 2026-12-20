@@ -83,7 +83,7 @@ A message that could not be sent stays in the chat, marked `✕` in its bottom b
 `Enter` queues it again, and `Space` opens a short menu offering Retry and Discard.
 `x` is unaffected: it still clears a staged reply, edit or upload, never a queued send.
 
-`V` starts Visual mode with a range from the focused message, and the status bar shows `VISUAL`.
+`V` starts Visual mode with a range from the focused message, and the status bar shows `SELECT`.
 `j` and `k`, `G` and `g g`, `ctrl+d` and `ctrl+u` stretch the range, and at the top of what is loaded older messages load and the range keeps going.
 `m` starts Visual mode with only the focused message selected.
 In Visual mode `m` adds or removes the focused message.
