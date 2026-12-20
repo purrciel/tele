@@ -457,12 +457,10 @@ func (cm *ContextMenu) View() string {
 	}
 
 	// build bottom nav hint (status-bar style)
-	down := cm.keyMap.KeyFor(ctx, keys.ActionDown)
-	up := cm.keyMap.KeyFor(ctx, keys.ActionUp)
 	confirm := cm.keyMap.KeyFor(ctx, keys.ActionConfirm)
 	cancel := cm.keyMap.KeyFor(ctx, keys.ActionCancel)
 	hint := OverlayHint([][2]string{
-		{down + "/" + up, DescribeShort(ctx, keys.ActionDown)},
+		{navPairLabel(cm.keyMap, ctx), DescribeShort(ctx, keys.ActionDown)},
 		{confirm, DescribeShort(ctx, keys.ActionConfirm)},
 		{cancel, DescribeShort(ctx, keys.ActionCancel)},
 	}, OverlayMenuBg())

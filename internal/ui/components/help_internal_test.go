@@ -30,7 +30,14 @@ func TestHelpSections_ChatHasReply(t *testing.T) {
 func TestHelpSections_OrderAndGlobalFirst(t *testing.T) {
 	secs := helpSections(keys.DefaultKeyMap())
 	assert.NotEmpty(t, secs)
-	assert.Equal(t, "Global", secs[0].Title)
+	assert.Equal(t, "Start here", secs[0].Title)
+	var hasGlobal bool
+	for _, s := range secs {
+		if s.Title == "Global" {
+			hasGlobal = true
+		}
+	}
+	assert.True(t, hasGlobal, "Global section still present")
 	// Message menu folds delete-submenu in; no standalone submenu section.
 	for _, s := range secs {
 		assert.NotEqual(t, "delete_submenu", s.Title)

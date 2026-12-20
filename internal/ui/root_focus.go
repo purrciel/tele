@@ -28,7 +28,7 @@ func (m RootModel) focusPrev() (tea.Model, tea.Cmd) {
 		if hasFolders {
 			return m.focusPane(FocusFolders)
 		}
-		return m, nil
+		return m.focusPane(FocusChat)
 	case FocusFolders:
 		return m.focusPane(FocusChat)
 	}
@@ -46,7 +46,9 @@ func (m RootModel) focusNext() (tea.Model, tea.Cmd) {
 		if hasFolders {
 			return m.focusPane(FocusFolders)
 		}
-		return m, nil
+		// Two panes still cycle: Tab in the chat returns to the chat list
+		// rather than stopping at the last pane.
+		return m.focusPane(FocusChatList)
 	}
 	return m, nil
 }

@@ -71,10 +71,10 @@ func TestKeyFor_SingleBinding_ReturnsIt(t *testing.T) {
 
 func TestKeyFor_MultipleBindings_ReturnsShortest(t *testing.T) {
 	km := keys.DefaultKeyMap()
-	// "j" (len 1) vs "down" (len 4) → "j"
-	assert.Equal(t, "j", km.KeyFor(keys.ContextChatList, keys.ActionDown))
-	// "k" (len 1) vs "up" (len 2) → "k"
-	assert.Equal(t, "k", km.KeyFor(keys.ContextChatList, keys.ActionUp))
+	// Arrows are the canonical navigation key, even though "j"/"k" are shorter:
+	// hints should show the keys a non-vim user reaches for first.
+	assert.Equal(t, "down", km.KeyFor(keys.ContextChatList, keys.ActionDown))
+	assert.Equal(t, "up", km.KeyFor(keys.ContextChatList, keys.ActionUp))
 	// "q" (len 1) vs "ctrl+c", "ctrl+q" (len 6) → "q"
 	assert.Equal(t, "q", km.KeyFor(keys.ContextGlobal, keys.ActionQuit))
 	// "esc" (len 3) vs "space" (len 5) in context menu → "esc"

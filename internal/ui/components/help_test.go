@@ -19,7 +19,7 @@ func plain(s string) string { return xansi.Strip(s) }
 func TestHelpModal_ListsBindingWithKey(t *testing.T) {
 	h := components.NewHelpModal(keys.DefaultKeyMap(), 80, 24)
 	assert.Contains(t, plain(h.View()), "Keyboard shortcuts")
-	assert.Contains(t, plain(h.View()), "Global") // first section visible at top
+	assert.Contains(t, plain(h.View()), "Start here") // first section visible at top
 
 	// The chat 'reply' binding sits further down; scrolling must reveal it.
 	var seen string
@@ -92,8 +92,8 @@ func TestHelpModal_LongestDefaultBindingShownInFull(t *testing.T) {
 	for _, l := range h.LinesForTest() {
 		allBody += plain(l) + "\n"
 	}
-	assert.Contains(t, allBody, "ctrl+d/ctrl+u", "collapsed scroll pair must appear in full")
-	assert.NotContains(t, allBody, "ctrl+d/ctr ", "binding must not be cut at 10 chars")
+	assert.Contains(t, allBody, "PgUp/PgDn", "collapsed scroll pair must appear in full")
+	assert.NotContains(t, allBody, "PgUp/PgD ", "binding must not be cut at 10 chars")
 }
 
 func TestHelpModal_KeyWidthMeasuredInCellsNotBytes(t *testing.T) {
@@ -128,7 +128,7 @@ func TestHelpModal_NarrowTerminalWrapsGracefully(t *testing.T) {
 	for _, l := range h40.LinesForTest() {
 		all40 += plain(l) + "\n"
 	}
-	assert.Contains(t, all40, "ctrl+d/ctrl+u", "collapsed pair must not be cut on narrow terminal")
+	assert.Contains(t, all40, "PgUp/PgDn", "collapsed pair must not be cut on narrow terminal")
 	assert.Contains(t, all40, "paste image", "long description must not be dropped")
 
 	h24 := components.NewHelpModal(keys.DefaultKeyMap(), 24, 20)
@@ -141,7 +141,7 @@ func TestHelpModal_NarrowTerminalWrapsGracefully(t *testing.T) {
 	for _, l := range h24.LinesForTest() {
 		all24 += plain(l) + "\n"
 	}
-	assert.Contains(t, all24, "ctrl+d/ctrl+u", "collapsed pair must be intact on very narrow terminal")
+	assert.Contains(t, all24, "PgUp/PgDn", "collapsed pair must be intact on very narrow terminal")
 	assert.Contains(t, all24, "paste image", "wrapped description must be present")
 }
 

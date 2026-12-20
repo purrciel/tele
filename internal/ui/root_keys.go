@@ -491,10 +491,6 @@ func (m RootModel) handleMainKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	}
 
 	if action == keys.ActionConfirm && m.focus == FocusChat {
-		// enter was already bound in the chat pane with no handler behind it
-		// (internal/ui/keys/keys.go): an inert binding whose meaning — activate
-		// the selected item — is exactly retrying a failed send. Reply keeps a
-		// clean r, with no shift-variant beside it (#193).
 		if m.chat != nil && m.owner != nil {
 			if entry, ok := m.chat.SelectedOutboxEntry(); ok && entry.State == domain.OutboxFailed {
 				owner, ref := m.owner, entry.Ref
@@ -505,6 +501,16 @@ func (m RootModel) handleMainKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 					return nil
 				}
 			}
+		}
+		// Enter on a normal message starts writing, the way Enter in most
+		// messengers opens the input field. A failed queued send above keeps
+		// Enter as its retry key so a rejected message stays one key away.
+		if m.chat != nil {
+			m.vimState.Mode = keys.ModeInsert
+			m.statusBar.SetMode(keys.ModeInsert)
+			newPane, cmd := m.chat.Update(keys.ActionMsg{Action: keys.ActionInsert})
+			m.chat = newPane.(*screens.ChatModel)
+			return m, cmd
 		}
 		return m, nil
 	}

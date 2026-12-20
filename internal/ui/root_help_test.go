@@ -23,6 +23,13 @@ func TestRoot_QuestionMarkOpensHelp(t *testing.T) {
 	assert.NotNil(t, rm.help, "'?' opens the help modal")
 }
 
+func TestRoot_F1OpensHelp(t *testing.T) {
+	m := newHelpTestRoot()
+	next, _ := m.handleMainKey(tea.KeyPressMsg{Code: tea.KeyF1})
+	rm := next.(RootModel)
+	assert.NotNil(t, rm.help, "F1 opens the help modal")
+}
+
 func TestRoot_EscClosesHelp(t *testing.T) {
 	m := newHelpTestRoot()
 	next, _ := m.handleMainKey(tea.KeyPressMsg{Code: '?', Text: "?"})

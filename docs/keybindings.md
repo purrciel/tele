@@ -7,8 +7,9 @@
 | `0`                       | Focus folders   |
 | `1` / `h` / `←`           | Focus chat list |
 | `2` / `l` / `→`           | Focus chat      |
+| `Tab` / `Shift+Tab`       | Next / previous pane |
 | `q` / `Ctrl+Q` / `Ctrl+C` | Quit            |
-| `?`                       | Keyboard shortcuts |
+| `?` / `F1`                | Keyboard shortcuts |
 | `,`                       | Settings        |
 | `/`                       | Search chats (in the chat pane, `/` searches its messages) |
 | `g /`                     | Search the messages of every chat |
@@ -24,10 +25,12 @@ A quit you rebind works there only if it uses `ctrl` or `alt`.
 
 | Key                 | Action                     |
 | ------------------- | -------------------------- |
-| `j` / `↓`           | Next chat                  |
-| `k` / `↑`           | Previous chat              |
-| `G`                 | Last chat                  |
-| `Ctrl+D` / `Ctrl+U` | Scroll half-page down / up |
+| `↓` / `j`           | Next chat                  |
+| `↑` / `k`           | Previous chat              |
+| `Home` / `g g`      | First chat                 |
+| `End` / `G`         | Last chat                  |
+| `PgDn` / `Ctrl+D`   | Scroll half-page down      |
+| `PgUp` / `Ctrl+U`   | Scroll half-page up        |
 | `Enter`             | Open chat, or a forum's topic list |
 | `/`                 | Search chats               |
 | `P`                 | Profile of the person (private chats only) |
@@ -47,14 +50,15 @@ The chat list keys move through them.
 
 | Key       | Action                         |
 | --------- | ------------------------------ |
-| `j`       | Select next (newer) message    |
-| `k`       | Select previous (older) message|
-| `Ctrl+J` / `↓` | Scroll down               |
-| `Ctrl+K` / `↑` | Scroll up                 |
-| `gg`      | Scroll to top                  |
-| `G`       | Scroll to bottom; far back after a jump, back to the newest messages |
+| `↓` / `j` | Select next (newer) message    |
+| `↑` / `k` | Select previous (older) message|
+| `PgDn` / `Ctrl+D` | Scroll down          |
+| `PgUp` / `Ctrl+U` | Scroll up            |
+| `Home` / `g g` | Scroll to top             |
+| `End` / `G` | Scroll to bottom; far back after a jump, back to the newest messages |
+| `Ctrl+J` / `Ctrl+K` | Scroll one line down / up |
 | `/`       | Search this chat's messages, or this topic's in a forum |
-| `i` / `a` | Compose message (insert mode)  |
+| `Enter` / `i` / `a` | Compose message (insert mode); `Enter` retries a failed send under the cursor |
 | `r`       | Reply to message               |
 | `t`       | React to message               |
 | `e`       | Edit own message               |
@@ -72,7 +76,7 @@ The chat list keys move through them.
 | `p`       | Play voice message (in-app)    |
 | `P`       | Profile of the selected message's author, or of the person in a private chat |
 | `Space`   | Context menu                   |
-| `Enter`   | Retry a failed send (when one is selected) |
+| `Esc`     | Leave insert mode, or return to the chat list |
 
 A message that could not be sent stays in the chat, marked `✕` in its bottom border; selecting it names the reason in the status bar.
 `Enter` queues it again, and `Space` opens a short menu offering Retry and Discard.

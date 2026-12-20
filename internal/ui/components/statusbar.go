@@ -7,6 +7,7 @@ import (
 	"unicode/utf8"
 
 	"charm.land/lipgloss/v2"
+	xansi "github.com/charmbracelet/x/ansi"
 	"github.com/sorokin-vladimir/tele/internal/ui/keys"
 	"github.com/sorokin-vladimir/tele/internal/ui/theme"
 )
@@ -147,6 +148,9 @@ func (sb *StatusBar) View() string {
 
 	sep := theme.S().BarSep.Render(" │ ")
 	left := strings.Join(segs, sep)
+	if sb.width > 0 && lipgloss.Width(left) > sb.width {
+		left = xansi.Truncate(left, sb.width, "…")
+	}
 
 	// The version sits flush right, separated from the hints by at least one
 	// space. It is dropped first when the bar runs out of room: hints and
@@ -252,6 +256,7 @@ func (sb *StatusBar) profile() []footerItem {
 		return []footerItem{
 			{kind: fiNav, ctx: keys.ContextFolders, down: keys.ActionDown, up: keys.ActionUp},
 			{kind: fiSingle, ctx: keys.ContextFolders, action: keys.ActionConfirm},
+			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionShowHelp},
 			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionQuit},
 		}
 	case sb.activePane == "chat" && sb.mode == keys.ModeVisual:
@@ -272,19 +277,22 @@ func (sb *StatusBar) profile() []footerItem {
 		}
 	case sb.activePane == "chat":
 		return []footerItem{
-			{kind: fiNav, ctx: keys.ContextChat, down: keys.ActionDown, up: keys.ActionUp},
 			{kind: fiNav, ctx: keys.ContextChat, down: keys.ActionCursorDown, up: keys.ActionCursorUp},
-			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionInsert},
+			{kind: fiNav, ctx: keys.ContextChat, down: keys.ActionScrollHalfDown, up: keys.ActionScrollHalfUp, labelOverride: "scroll"},
+			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionConfirm},
 			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionAttach},
 			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionOpenInViewer},
 			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionCopyMessage},
+			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionShowHelp},
 			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionQuit},
 		}
 	case sb.activePane == "chatlist":
 		return []footerItem{
 			{kind: fiNav, ctx: keys.ContextChatList, down: keys.ActionDown, up: keys.ActionUp},
 			{kind: fiSingle, ctx: keys.ContextChatList, action: keys.ActionConfirm},
+			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionFocusNext},
 			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionChatSearch},
+			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionShowHelp},
 			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionQuit},
 		}
 	}
@@ -425,7 +433,11 @@ func navLayout(downKey, upKey, desc string) (string, []span) {
 		hi := utf8.RuneCountInString(text)
 		return text, []span{{0, 1}, {hi - 1, hi}}
 	}
-	combo := downKey + "/" + upKey
+	if downKey == "pgdown" && upKey == "pgup" {
+		text := "PgUp/PgDn " + desc
+		return text, []span{{0, utf8.RuneCountInString("PgUp/PgDn")}}
+	}
+	combo := DisplayKey(downKey) + "/" + DisplayKey(upKey)
 	if i := strings.LastIndex(downKey, "+"); i >= 0 {
 		prefix := downKey[:i+1]
 		if strings.HasPrefix(upKey, prefix) {
@@ -433,6 +445,49 @@ func navLayout(downKey, upKey, desc string) (string, []span) {
 		}
 	}
 	return combo + " " + desc, []span{{0, utf8.RuneCountInString(combo)}}
+}
+
+// DisplayKey gives named keys the label they carry on a keyboard.
+func DisplayKey(k string) string {
+	switch k {
+	case "down":
+		return "↓"
+	case "up":
+		return "↑"
+	case "left":
+		return "←"
+	case "right":
+		return "→"
+	case "enter":
+		return "Enter"
+	case "esc":
+		return "Esc"
+	case "space":
+		return "Space"
+	case "pgup":
+		return "PgUp"
+	case "pgdown":
+		return "PgDn"
+	case "home":
+		return "Home"
+	case "end":
+		return "End"
+	case "tab":
+		return "Tab"
+	case "shift+tab":
+		return "Shift+Tab"
+	}
+	return k
+}
+
+// navPairLabel formats a list's down/up keys as one compact hint key.
+func navPairLabel(km keys.KeyMap, ctx keys.Context) string {
+	down := km.KeyFor(ctx, keys.ActionDown)
+	up := km.KeyFor(ctx, keys.ActionUp)
+	if down == "down" && up == "up" {
+		return "↑/↓"
+	}
+	return DisplayKey(down) + "/" + DisplayKey(up)
 }
 
 // applyAccent renders each accent span of text in the accent style and every

@@ -146,7 +146,7 @@ func TestStatusBar_ChatlistHints(t *testing.T) {
 	sb.SetKeyMap(km)
 	sb.SetActivePane("chatlist")
 	view := strip(sb.View())
-	assert.Contains(t, view, "j/k move")
+	assert.Contains(t, view, "↑ move ↓")
 	assert.Contains(t, view, "open ↵")
 	assert.Contains(t, view, "/ search")
 	assert.Contains(t, view, "quit")
@@ -160,10 +160,10 @@ func TestStatusBar_ChatNormalHints(t *testing.T) {
 	sb.SetActivePane("chat")
 	sb.SetMode(keys.ModeNormal)
 	view := strip(sb.View())
-	assert.Contains(t, view, "↑ scroll ↓")
-	assert.Contains(t, view, "j/k select")
+	assert.Contains(t, view, "↑ select ↓")
+	assert.Contains(t, view, "PgUp/PgDn scroll")
 	assert.NotContains(t, view, "menu")
-	assert.Contains(t, view, "a write")
+	assert.Contains(t, view, "write ↵")
 	assert.Contains(t, view, "quit")
 	assert.NotContains(t, view, "->")
 }
@@ -204,7 +204,7 @@ func TestStatusBar_HintsAppendedAfterStatus(t *testing.T) {
 	sb.SetStatus("12 chats")
 	view := strip(sb.View())
 	statusIdx := strings.Index(view, "12 chats")
-	hintIdx := strings.Index(view, "j/k move")
+	hintIdx := strings.Index(view, "↑ move ↓")
 	assert.Greater(t, hintIdx, statusIdx, "hints should appear after status text")
 }
 

@@ -266,7 +266,7 @@ func TestChatModel_NewBelowIsCountedAboveTheComposer(t *testing.T) {
 	counted := m.View()
 
 	assert.NotContains(t, plain, "new")
-	assert.Contains(t, counted, "↓ 3 new · G")
+	assert.Contains(t, counted, "↓ 3 new · End")
 	assert.Equal(t, strings.Count(plain, "\n"), strings.Count(counted, "\n"), "the pane keeps its height")
 }
 

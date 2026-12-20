@@ -115,7 +115,7 @@ var contextLabels = map[Context]map[Action]Label{
 	},
 	ContextChat: {
 		ActionDown:    {Short: "scroll"},
-		ActionConfirm: {Short: "open"},
+		ActionConfirm: {Short: "write", Long: "start writing a message (or retry a failed send)"},
 	},
 	ContextComposer: {
 		ActionConfirm: {Short: "send"},

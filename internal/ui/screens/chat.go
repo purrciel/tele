@@ -129,7 +129,7 @@ func (m *ChatModel) AtBottom() bool { return m.msgList.AtBottom() }
 func (m *ChatModel) newLine() string {
 	label := fmt.Sprintf("↓ %d new", m.newCount)
 	if key := m.keyMap.KeyFor(keys.ContextChat, keys.ActionGoBottom); key != "" {
-		label += " · " + key
+		label += " · " + components.DisplayKey(key)
 	}
 	label += " "
 	return theme.PadTo(lipgloss.Width(label), m.width) + theme.S().UnreadSeparator.Render(label)

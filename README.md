@@ -404,9 +404,12 @@ The first launch, the service, the app key and upgrading from 1.11: [docs/gettin
 
 | Key                 | Action                                            |
 | ------------------- | ------------------------------------------------- |
-| `j` / `k`           | Navigate chats or select next / previous message  |
-| `ctrl+j` / `ctrl+k` | Scroll messages                                   |
-| `i`                 | Compose message                                   |
+| `↓` / `↑` (or `j` / `k`) | Move through chats or select messages        |
+| `PgDn` / `PgUp` (or `ctrl+d` / `ctrl+u`) | Scroll messages               |
+| `Home` / `End`      | Jump to the top / newest messages                 |
+| `Tab` / `Shift+Tab` | Switch pane                                       |
+| `Enter`             | Open a chat / start writing                       |
+| `i` / `a`           | Compose message                                   |
 | `r`                 | Reply                                             |
 | `e` / `d`           | Edit / delete message                             |
 | `t`                 | React                                             |
@@ -424,7 +427,7 @@ The first launch, the service, the app key and upgrading from 1.11: [docs/gettin
 | `0` / `1` / `2`     | Focus panes                                       |
 | `,`                 | Settings                                          |
 | `g L`               | Log out                                           |
-| `?`                 | Keyboard shortcuts                                |
+| `?` / `F1`          | Keyboard shortcuts                                |
 | `q`                 | Quit                                              |
 
 Full reference: [docs/keybindings.md](docs/keybindings.md)

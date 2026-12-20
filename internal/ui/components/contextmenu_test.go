@@ -88,8 +88,8 @@ func TestNewContextMenu_AccentsHotkeyLetters(t *testing.T) {
 func TestNewContextMenu_ShowsNavHintInBottomBorder(t *testing.T) {
 	cm := components.NewContextMenu(1, false, 0, 0, 0, false, false, nil, defaultKM())
 	view := strip(cm.View())
-	// status-bar hint style: "j/k move · select ↵ · esc close"
-	assert.Contains(t, view, "j/k")
+	// status-bar hint style: "↑/↓ move · select ↵ · esc close"
+	assert.Contains(t, view, "↑/↓")
 	assert.Contains(t, view, "select")
 	assert.Contains(t, view, "esc")
 }

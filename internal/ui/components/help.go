@@ -85,7 +85,7 @@ func actionRank(a keys.Action) int {
 // helpSections builds the ordered reference from the effective keymap. Keys come
 // from KeyFor; descriptions from Describe(...).Long.
 func helpSections(km keys.KeyMap) []helpSection {
-	var out []helpSection
+	out := []helpSection{quickStartSection(km)}
 	for _, spec := range helpSectionSpecs {
 		// Collect the distinct actions bound across this section's contexts,
 		// remembering the context each action's key/label should come from
@@ -148,6 +148,7 @@ func helpSections(km keys.KeyMap) []helpSection {
 					}
 				}
 			}
+			key = formatHelpKey(key)
 			lbl, ok := keys.Describe(ctx, a)
 			desc := string(a)
 			if ok {
@@ -160,6 +161,53 @@ func helpSections(km keys.KeyMap) []helpSection {
 		}
 	}
 	return out
+}
+
+// quickStartSection is the short version of the reference at the top of the
+// help modal: the keys someone needs first to move, write and leave. Every row
+// comes from the effective keymap so a rebound key stays truthful.
+func quickStartSection(km keys.KeyMap) helpSection {
+	key := func(ctx keys.Context, action keys.Action) string {
+		return formatHelpKey(km.KeyFor(ctx, action))
+	}
+	join := func(a, b string) string {
+		switch {
+		case a == "":
+			return b
+		case b == "":
+			return a
+		}
+		return a + "/" + b
+	}
+	nav := func(ctx keys.Context, up, down keys.Action) string {
+		return join(key(ctx, up), key(ctx, down))
+	}
+	rows := []helpRow{
+		{Key: nav(keys.ContextChatList, keys.ActionUp, keys.ActionDown), Desc: "move through chats and select messages"},
+		{Key: nav(keys.ContextChat, keys.ActionScrollHalfUp, keys.ActionScrollHalfDown), Desc: "scroll messages page by page"},
+		{Key: join(key(keys.ContextGlobal, keys.ActionFocusNext), key(keys.ContextGlobal, keys.ActionFocusPrev)), Desc: "switch pane"},
+		{Key: key(keys.ContextChat, keys.ActionConfirm), Desc: "open a chat or start writing"},
+		{Key: key(keys.ContextChat, keys.ActionNormal), Desc: "leave writing or go back"},
+		{Key: key(keys.ContextGlobal, keys.ActionShowHelp), Desc: "show this help"},
+	}
+	if q := key(keys.ContextGlobal, keys.ActionQuit); q != "" {
+		rows = append(rows, helpRow{Key: q, Desc: "quit tele"})
+	}
+	return helpSection{Title: "Start here", Rows: rows}
+}
+
+// formatHelpKey turns raw bubbletea key tokens into the labels printed on a
+// keyboard: arrows, PgUp/PgDn, Tab, Enter and so on. Paired keys such as
+// "pgdown/pgup" are formatted token by token.
+func formatHelpKey(key string) string {
+	if key == "" {
+		return ""
+	}
+	parts := strings.Split(key, "/")
+	for i, p := range parts {
+		parts[i] = DisplayKey(p)
+	}
+	return strings.Join(parts, "/")
 }
 
 const (
@@ -368,8 +416,11 @@ func (h *HelpModal) Update(msg tea.KeyPressMsg) (*HelpModal, bool) {
 	case "ctrl+u", "pgup":
 		h.offset -= h.viewportH() / 2
 		h.clampOffset()
-	case "g":
+	case "home", "g":
 		h.offset = 0
+	case "end":
+		h.offset = len(h.lines)
+		h.clampOffset()
 	case "G":
 		h.offset = len(h.lines)
 		h.clampOffset()
@@ -398,7 +449,7 @@ func (h *HelpModal) View() string {
 	if len(h.lines) > vh {
 		scrollNote = theme.S().HelpDesc.Render(fmt.Sprintf(" %d-%d/%d", h.offset+1, end, len(h.lines)))
 	}
-	hint := OverlayHint([][2]string{{"j/k", "scroll"}, {"esc", "close"}}, theme.T().SurfaceHelp) + scrollNote
+	hint := OverlayHint([][2]string{{"↑↓ PgUp/PgDn", "scroll"}, {"esc/?", "close"}}, theme.T().SurfaceHelp) + scrollNote
 
 	content := strings.Join(visible, "\n")
 	outerW := innerW + 2

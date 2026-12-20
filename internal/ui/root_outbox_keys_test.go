@@ -36,7 +36,7 @@ func TestEnter_RetriesTheSelectedFailedSend(t *testing.T) {
 	assert.Equal(t, []string{"r1"}, owner.retried)
 }
 
-func TestEnter_DoesNothingOnAMessage(t *testing.T) {
+func TestEnter_StartsWritingOnAMessage(t *testing.T) {
 	m, _ := newRootWithOpenChat(t)
 	m = m.WithFocus(ui.FocusChat)
 	owner := m.Owner().(*testOwner)
@@ -47,6 +47,7 @@ func TestEnter_DoesNothingOnAMessage(t *testing.T) {
 	}
 
 	assert.Empty(t, owner.retried)
+	assert.True(t, m.Chat().ComposerFocused(), "Enter on a normal message starts writing")
 }
 
 func TestContextMenu_OnAnEntryOffersRetryAndDiscard(t *testing.T) {
