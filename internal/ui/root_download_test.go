@@ -59,6 +59,32 @@ func TestDownloadKey_OnPhoto_SavesFullQualityJpg(t *testing.T) {
 	assert.Contains(t, text, filepath.Join(dir, "photo_321.jpg"))
 }
 
+func TestDownloadKey_InsidePhotoModal_SavesShownPhoto(t *testing.T) {
+	dir := t.TempDir()
+	defer ui.SetDownloadsDirForTest(dir)()
+
+	m, st := newRootOnChat(t)
+	o := m.Owner().(*testOwner)
+	stageSavableMedia(t, o, 1, 10, domain.PhotoFull, "photo_777.jpg")
+
+	photo := domain.Message{ID: 10, ChatID: 1, Date: time.Now(),
+		Media: &domain.MediaRef{Kind: domain.MediaPhoto},
+		Photo: &domain.PhotoRef{ID: 777, FullThumbSize: "y"}}
+	st.AppendMessage(photo)
+	nm, _ := applyHistory(t, m, st, 1)
+	m = nm.(ui.RootModel)
+	m.View()
+
+	// o opens the in-app photo modal; s saves the photo the modal shows.
+	next, _ := m.Update(tea.KeyPressMsg{Code: 'o', Text: "o"})
+	m = next.(ui.RootModel)
+	next, cmd := m.Update(tea.KeyPressMsg{Code: 's', Text: "s"})
+	_ = next
+	text, ok := downloadCompletionText(cmd)
+	require.True(t, ok, "s in the photo modal must start a download")
+	assert.Contains(t, text, filepath.Join(dir, "photo_777.jpg"))
+}
+
 func TestDownloadKey_OnVideo_SavesSynthesizedName(t *testing.T) {
 	dir := t.TempDir()
 	defer ui.SetDownloadsDirForTest(dir)()

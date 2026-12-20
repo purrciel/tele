@@ -28,6 +28,7 @@ func useInAppVideoPlayer(mode media.Mode, hasFFmpeg bool) bool {
 // (first) frame; Phase 3b adds the streaming source, play state, and position.
 type videoPlayer struct {
 	docID   int64
+	msgID   int    // message the video came from, for saving a copy
 	path    string // downloaded temp file, for the external-player fallback (o)
 	durSecs int
 	title   string // sender name, shown on the top border
@@ -231,7 +232,7 @@ func (m RootModel) selectedVideoInfo() (int, string) {
 // while the file downloads) and kicks off the download.
 func (m RootModel) openVideoModal(ref domain.DocumentRef, msgID, durSecs int, sender string) (RootModel, tea.Cmd) {
 	cols, rows := m.videoModalBox(16, 9) // provisional box; resized once probed
-	m.videoPlayer = &videoPlayer{docID: ref.ID, durSecs: durSecs, title: sender, cols: cols, rows: rows}
+	m.videoPlayer = &videoPlayer{docID: ref.ID, msgID: msgID, durSecs: durSecs, title: sender, cols: cols, rows: rows}
 	return m, saveVideoFileCmd(m.ctx, m.owner, m.currentChatID, msgID, ref.ID, m.tmpDir)
 }
 
@@ -387,6 +388,11 @@ func (m RootModel) handleVideoPlayerKey(keyStr string) (RootModel, tea.Cmd) {
 			openPath(m.videoPlayer.path)
 		}
 		return m, nil
+	case "s":
+		if m.videoPlayer != nil && m.videoPlayer.msgID != 0 {
+			return m.startFileDownload(m.videoPlayer.msgID)
+		}
+		return m, nil
 	case " ", "space":
 		m = m.togglePlay()
 		if m.videoPlayer != nil && m.videoPlayer.playing {
@@ -408,7 +414,7 @@ func videoFooterHints(playing, hasAlbum bool) string {
 	if hasAlbum {
 		hints = append(hints, [2]string{"←/→", "browse"})
 	}
-	hints = append(hints, [2]string{"o", "external"}, [2]string{"esc", "close"})
+	hints = append(hints, [2]string{"s", "save"}, [2]string{"o", "external"}, [2]string{"esc", "close"})
 	return components.OverlayHint(hints, nil)
 }
 

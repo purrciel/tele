@@ -9,6 +9,7 @@ Rendered inline in high quality via the Kitty graphics protocol in kitty, Ghostt
 tmux and screen do not pass the protocol through, so images are block art inside them.
 
 Press `o` to open the full-quality image in an in-app modal viewer, with sender and timestamp on the border, or `O` to open it in an external viewer.
+`s` saves the image shown in the modal to your Downloads folder; `←`/`→` browse an album.
 
 ### Photos on Windows
 
@@ -27,7 +28,7 @@ On Linux this needs a running PulseAudio or PipeWire server, which is the deskto
 ## Video and round video (кружки)
 
 An inline thumbnail preview with a `▶` and duration overlay; round notes are shown as a circle.
-Press `o` to play in the system player.
+Press `o` to play in the in-app player when Kitty graphics and ffmpeg are available, `s` saves the video to Downloads, and `esc` closes it.
 
 ## GIFs
 

@@ -20,6 +20,7 @@ import (
 // full download completes.
 type photoViewer struct {
 	photoID    int64
+	msgID      int    // message the shown photo came from, for saving it
 	title      string // sender name, shown on the top border
 	timeLabel  string // date + send time, shown on the bottom-right border
 	img        image.Image
@@ -62,7 +63,7 @@ func (m RootModel) openPhotoModal(ref domain.PhotoRef, msgID int, sender string,
 		timeLabel = components.FormatDateLabel(date) + " " + date.Format("15:04")
 	}
 
-	pv := &photoViewer{photoID: photoID, title: sender, timeLabel: timeLabel}
+	pv := &photoViewer{photoID: photoID, msgID: msgID, title: sender, timeLabel: timeLabel}
 
 	// Best cached image: full first, then the inline preview.
 	if img, ok := m.fullImageCache.Get(photoID); ok {
@@ -218,6 +219,10 @@ func (m RootModel) handlePhotoModalKey(keyStr string) (RootModel, tea.Cmd) {
 		if m.photoViewer != nil {
 			return m.openPhotoExternal(m.photoViewer.photoID)
 		}
+	case "s":
+		if m.photoViewer != nil && m.photoViewer.msgID != 0 {
+			return m.startPhotoDownload(m.photoViewer.msgID)
+		}
 	}
 	return m, nil
 }
@@ -229,7 +234,7 @@ func photoFooterHints(hasAlbum bool) string {
 	if hasAlbum {
 		hints = append(hints, [2]string{"←/→", "browse"})
 	}
-	hints = append(hints, [2]string{"O", "external"}, [2]string{"esc", "close"})
+	hints = append(hints, [2]string{"s", "save"}, [2]string{"O", "external"}, [2]string{"esc", "close"})
 	return components.OverlayHint(hints, nil)
 }
 

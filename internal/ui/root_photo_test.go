@@ -34,6 +34,7 @@ func TestOpenPhotoModal_UsesFullWhenCached(t *testing.T) {
 	assert.NotNil(t, m2.photoViewer, "modal opens")
 	assert.True(t, m2.photoViewer.full, "uses the full-quality image")
 	assert.Equal(t, int64(42), m2.photoViewer.photoID)
+	assert.Equal(t, 100, m2.photoViewer.msgID)
 	assert.Positive(t, m2.photoViewer.cols)
 	assert.Positive(t, m2.photoViewer.rows)
 	assert.Nil(t, cmd, "no download when full quality is already cached")
@@ -152,6 +153,14 @@ func TestHandlePhotoModalKey_OtherIsNoop(t *testing.T) {
 	m2, cmd := m.handlePhotoModalKey("x")
 	assert.NotNil(t, m2.photoViewer, "unrelated keys do nothing")
 	assert.Nil(t, cmd)
+}
+
+func TestHandlePhotoModalKey_SaveStartsDownload(t *testing.T) {
+	m := newSizedModel(t)
+	m.photoViewer = &photoViewer{photoID: 1, msgID: 10}
+	m2, cmd := m.handlePhotoModalKey("s")
+	assert.NotNil(t, m2.photoViewer, "saving keeps the modal open")
+	assert.NotNil(t, cmd, "s starts saving the photo to Downloads")
 }
 
 func TestHandleFullPhotoReady_SwapsOpenPhoto(t *testing.T) {

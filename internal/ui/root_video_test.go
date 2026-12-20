@@ -85,3 +85,13 @@ func TestCloseVideoPlayer_Clears(t *testing.T) {
 	m = m.closeVideoPlayer()
 	assert.Nil(t, m.videoPlayer, "closing clears the overlay")
 }
+
+func TestHandleVideoPlayerKey_SaveStartsDownload(t *testing.T) {
+	m := NewRootModel(false)
+	m2, _ := m.Update(tea.WindowSizeMsg{Width: 100, Height: 40})
+	m = m2.(RootModel)
+	m.videoPlayer = &videoPlayer{docID: 5, msgID: 10}
+	updated, cmd := m.handleVideoPlayerKey("s")
+	assert.NotNil(t, updated.videoPlayer, "saving keeps the video modal open")
+	assert.NotNil(t, cmd, "s saves the video to Downloads")
+}
