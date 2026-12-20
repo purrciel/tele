@@ -249,4 +249,5 @@ func (ml *MessageList) groupHeightStack(parts []domain.Message) int {
 // changes), so steady-state frames keep hitting a warm cache.
 func (ml *MessageList) invalidateHeights() {
 	clear(ml.heightCache)
+	ml.scrollAnim = nil
 }

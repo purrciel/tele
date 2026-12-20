@@ -4,7 +4,9 @@ import (
 	"testing"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/sorokin-vladimir/tele/internal/core/project"
 	"github.com/sorokin-vladimir/tele/internal/domain"
@@ -63,4 +65,26 @@ func TestRoot_EnsureAnimation_RestartsLogoWhenIdleLogoVisible(t *testing.T) {
 	// No messages and no chat open: the chat pane renders the idle logo.
 	_, cmd := m.Update(components.SpinnerTickMsg{})
 	assert.NotNil(t, cmd, "idle logo visible: the logo tick must be (re)started")
+}
+
+func TestRoot_ScrollAnimationArmsTickLoopAndStops(t *testing.T) {
+	m := idleMainModel().WithFocus(FocusChat)
+	m.chat.SetSize(80, 24)
+	msgs := make([]domain.Message, 30)
+	for i := range msgs {
+		msgs[i] = domain.Message{ID: i + 1, ChatID: 1, Text: "message", Date: time.Unix(int64(i), 0)}
+	}
+	m.chat.SetMessages(msgs)
+
+	next, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyPgUp})
+	m = next.(RootModel)
+	require.True(t, m.chat.ScrollAnimating())
+	require.NotNil(t, cmd, "starting a glide arms its animation tick")
+
+	for i := 0; i < 20 && m.chat.ScrollAnimating(); i++ {
+		next, cmd = m.Update(components.ScrollAnimTickMsg{})
+		m = next.(RootModel)
+	}
+	assert.False(t, m.chat.ScrollAnimating())
+	assert.Nil(t, cmd, "once the glide settles, the tick loop goes back to sleep")
 }

@@ -12,11 +12,7 @@ func (ml *MessageList) ScrollInfo() ScrollInfo {
 	for i := range ml.items {
 		total += ml.itemHeight(i)
 	}
-	offset := 0
-	for i := 0; i < ml.viewStart && i < len(ml.items); i++ {
-		offset += ml.itemHeight(i)
-	}
-	offset += ml.lineOffset
+	offset := ml.DisplayLine()
 	return ScrollInfo{Total: total, Visible: ml.viewHeight, Offset: offset}
 }
 
@@ -27,10 +23,11 @@ func (ml *MessageList) ScrollInfo() ScrollInfo {
 func (ml *MessageList) VisiblePhotoIDs() []int64 {
 	var ids []int64
 	lines := 0
-	for i := ml.viewStart; i < len(ml.items) && lines < ml.viewHeight; i++ {
+	start, offset := ml.displayPosition()
+	for i := start; i < len(ml.items) && lines < ml.viewHeight; i++ {
 		h := ml.itemHeight(i)
-		if i == ml.viewStart {
-			h -= ml.lineOffset
+		if i == start {
+			h -= offset
 		}
 		lines += h
 		if ml.items[i].kind == itemMessage {

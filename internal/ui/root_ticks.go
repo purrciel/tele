@@ -2,6 +2,8 @@ package ui
 
 import (
 	tea "charm.land/bubbletea/v2"
+
+	"github.com/sorokin-vladimir/tele/internal/ui/components"
 )
 
 // logoShouldTick reports whether an animated logo is currently on screen: the
@@ -47,11 +49,17 @@ func (m *RootModel) toastShouldTick() bool {
 	return m.toasts.Animating()
 }
 
+// scrollAnimShouldTick reports whether the message viewport is gliding.
+func (m *RootModel) scrollAnimShouldTick() bool {
+	return m.screen == ScreenMain && m.chat != nil && m.chat.ScrollAnimating()
+}
+
 // ensureAnimationTicks re-arms a tick loop whose content has become
-// visible/active while the loop was asleep. It runs after every event (in
-// Update), so an idle→active transition restarts the loop without each call
-// site needing to know about the tickers. A loop already running (its flag set)
-// is left alone, so no duplicate ticks are scheduled.
+// visible/active while the loop was asleep (logo, spinner, toasts, viewport
+// glide). It runs after every event (in Update), so an idle→active transition
+// restarts the loop without each call site needing to know about the tickers.
+// A loop already running (its flag set) is left alone, so no duplicate ticks
+// are scheduled.
 func (m *RootModel) ensureAnimationTicks() tea.Cmd {
 	var cmds []tea.Cmd
 	if !m.logoTicking && m.logoShouldTick() {
@@ -65,6 +73,10 @@ func (m *RootModel) ensureAnimationTicks() tea.Cmd {
 	if !m.toastAnimTicking && m.toastShouldTick() {
 		m.toastAnimTicking = true
 		cmds = append(cmds, toastAnimTickCmd())
+	}
+	if !m.scrollAnimTicking && m.scrollAnimShouldTick() {
+		m.scrollAnimTicking = true
+		cmds = append(cmds, components.ScrollAnimTickCmd())
 	}
 	if len(cmds) == 0 {
 		return nil

@@ -857,12 +857,13 @@ func (ml *MessageList) View() string {
 	// otherwise the selection indicator is never drawn beside it even though the
 	// cursor is there (#193).
 	selectedRef := ml.SelectedOutboxRef()
+	displayStart, displayOff := ml.displayPosition()
 
 	// Whether the viewport sits where the scroll clamp calls the bottom. It
 	// decides both how a too-tall frame is trimmed and, below, whether the loop
 	// may stop early at all.
 	botIdx, botOff := ml.positionAtBottom()
-	atNaturalBottom := ml.viewStart == botIdx && ml.lineOffset >= botOff
+	atNaturalBottom := displayStart == botIdx && displayOff >= botOff
 
 	ml.selectedWhileDrawing = ml.selectedPartIDs()
 	defer func() { ml.selectedWhileDrawing = nil }()
@@ -870,7 +871,7 @@ func (ml *MessageList) View() string {
 	var allLines []string
 	reachedEnd := true
 	selTopRaw, selHeight, selLeft, selWidth := 0, 0, 0, 0
-	for i := ml.viewStart; i < len(ml.items); i++ {
+	for i := displayStart; i < len(ml.items); i++ {
 		var selected bool
 		switch ml.items[i].kind {
 		case itemMessage:
@@ -888,9 +889,9 @@ func (ml *MessageList) View() string {
 			selFirstFull = itemLines[0]
 		}
 
-		if i == ml.viewStart && ml.lineOffset > 0 {
-			if ml.lineOffset < len(itemLines) {
-				itemLines = itemLines[ml.lineOffset:]
+		if i == displayStart && displayOff > 0 {
+			if displayOff < len(itemLines) {
+				itemLines = itemLines[displayOff:]
 			} else {
 				itemLines = nil
 			}

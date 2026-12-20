@@ -72,6 +72,11 @@ type MessageList struct {
 	highlightStep    int
 	highlightKind    HighlightKind
 
+	// scrollAnim is the short viewport glide while scrolling; nil when idle.
+	// Logical viewStart/lineOffset always hold the final target; rendering uses
+	// displayPosition() so state, selection and tests stay deterministic.
+	scrollAnim *scrollAnim
+
 	// heightCache memoizes itemHeight by item index. Measuring a message's
 	// rendered height runs a full word-wrap (RenderEntities + lipgloss), and
 	// ScrollInfo/positionAtBottom/View recompute every item's height several

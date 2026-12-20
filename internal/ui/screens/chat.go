@@ -661,6 +661,18 @@ func (m *ChatModel) Update(msg tea.Msg) (layout.Pane, tea.Cmd) {
 			}
 			return m, nil
 		}
+		animate := false
+		switch msg.Action {
+		case keys.ActionDown, keys.ActionUp,
+			keys.ActionGoTop, keys.ActionGoBottom,
+			keys.ActionScrollHalfDown, keys.ActionScrollHalfUp,
+			keys.ActionCursorUp, keys.ActionCursorDown:
+			animate = true
+		}
+		if animate {
+			beforeLine := m.msgList.DisplayLine()
+			defer m.msgList.StartScrollAnim(beforeLine)
+		}
 		switch msg.Action {
 		case keys.ActionDown:
 			atBottom := m.msgList.AtBottom()
@@ -756,6 +768,12 @@ func (m *ChatModel) Update(msg tea.Msg) (layout.Pane, tea.Cmd) {
 		m.composer = newC
 		return m, cmd
 
+	case components.ScrollAnimTickMsg:
+		if m.msgList.StepScrollAnim() {
+			return m, components.ScrollAnimTickCmd()
+		}
+		return m, nil
+
 	case tea.PasteMsg:
 		if m.composerFocused {
 			newC, cmd := m.composer.Update(msg)
@@ -849,6 +867,12 @@ func (m *ChatModel) Update(msg tea.Msg) (layout.Pane, tea.Cmd) {
 	}
 	return m, nil
 }
+
+// ScrollAnimating reports whether the message viewport is mid-glide.
+func (m *ChatModel) ScrollAnimating() bool { return m.msgList.ScrollAnimating() }
+
+// StepScrollAnim advances the viewport glide by one frame.
+func (m *ChatModel) StepScrollAnim() bool { return m.msgList.StepScrollAnim() }
 
 func (m *ChatModel) View() string {
 	if m.loading {

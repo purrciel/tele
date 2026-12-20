@@ -590,6 +590,35 @@ func TestChatModel_LoadingView_ShowsSpinner(t *testing.T) {
 	assert.Contains(t, view, "[=") // spinner frame present somewhere in centered output
 }
 
+func TestChatModel_ScrollActionStartsGlideAndTicksSettle(t *testing.T) {
+	m := screens.NewChatModel(80, 24)
+	openChat(m, &domain.Chat{ID: 1, Title: "T"})
+	msgs := make([]domain.Message, 30)
+	for i := range msgs {
+		msgs[i] = domain.Message{ID: i + 1, ChatID: 1, Text: "message", Date: time.Unix(int64(i), 0)}
+	}
+	m.SetMessages(msgs)
+
+	newPane, _ := m.Update(keys.ActionMsg{Action: keys.ActionScrollHalfUp})
+	m = newPane.(*screens.ChatModel)
+	require.True(t, m.ScrollAnimating(), "page scrolling starts a glide")
+
+	for i := 0; i < 50 && m.ScrollAnimating(); i++ {
+		m.Update(components.ScrollAnimTickMsg{})
+	}
+	assert.False(t, m.ScrollAnimating(), "the glide settles within a few frames")
+
+	// A scroll action that cannot move the viewport starts no animation.
+	newPane, _ = m.Update(keys.ActionMsg{Action: keys.ActionGoBottom})
+	m = newPane.(*screens.ChatModel)
+	for i := 0; i < 50 && m.ScrollAnimating(); i++ {
+		m.Update(components.ScrollAnimTickMsg{})
+	}
+	newPane, _ = m.Update(keys.ActionMsg{Action: keys.ActionDown})
+	m = newPane.(*screens.ChatModel)
+	assert.False(t, m.ScrollAnimating(), "already at the bottom, Down does not animate")
+}
+
 func TestChatModel_NotLoading_NoSpinner(t *testing.T) {
 	m := screens.NewChatModel(80, 24)
 	m.SetLoading(false)

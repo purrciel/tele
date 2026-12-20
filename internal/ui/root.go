@@ -250,9 +250,10 @@ type RootModel struct {
 	// scheduled. The loops self-stop when nothing is visible/active and are
 	// re-armed by ensureAnimationTicks on the next event, so an idle app issues no
 	// periodic repaints (issue #147).
-	logoTicking      bool
-	spinnerTicking   bool
-	toastAnimTicking bool
+	logoTicking       bool
+	spinnerTicking    bool
+	toastAnimTicking  bool
+	scrollAnimTicking bool
 
 	// logOut is the open log out confirmation, nil when none is (#297).
 	logOut *logOutDialog
@@ -589,6 +590,12 @@ func (m RootModel) updateInner(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		return m.noticeTick(), noticeTickCmd()
+	case components.ScrollAnimTickMsg:
+		m.scrollAnimTicking = false
+		if m.chat != nil {
+			m.chat.StepScrollAnim()
+		}
+		return m, nil
 	case throttleTickMsg:
 		return m.handleThrottleTick(msg)
 	// projection deltas and events from the connection owner (#194)
