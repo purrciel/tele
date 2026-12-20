@@ -20,8 +20,18 @@ const indicatorGap = 1
 // A bubble adds two borders and one padding cell on each side of its content.
 const bubbleFrameWidth = 4
 
+// maxBubbleWidth is the outer width a message bubble may reach, including
+// borders and padding. Three quarters of a very wide pane makes long messages
+// and code lines hard to read; the cap keeps them near a comfortable line
+// length while narrower panes still follow the three-quarter rule.
+const maxBubbleWidth = 100
+
 func (ml *MessageList) maxContentWidth() int {
-	return max(max(ml.viewWidth*3/4, 10)-bubbleFrameWidth, 4)
+	budget := max(ml.viewWidth*3/4, 10)
+	if budget > maxBubbleWidth {
+		budget = maxBubbleWidth
+	}
+	return max(budget-bubbleFrameWidth, 4)
 }
 
 // bubbleMetrics holds the finalized geometry and border-row content for a

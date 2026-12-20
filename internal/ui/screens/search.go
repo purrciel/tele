@@ -449,9 +449,14 @@ func (m *SearchModel) updateComment(msg tea.Msg) (*SearchModel, tea.Cmd) {
 
 func (m *SearchModel) filter() {
 	q := strings.ToLower(m.query)
+	qUser := strings.TrimPrefix(q, "@")
 	filtered := make([]project.ChatRow, 0, len(m.all))
 	for _, c := range m.all {
-		if q == "" || strings.Contains(strings.ToLower(c.Title), q) {
+		match := q == "" || strings.Contains(strings.ToLower(c.Title), q)
+		if !match && qUser != "" && c.Username != "" {
+			match = strings.Contains(strings.ToLower(c.Username), qUser)
+		}
+		if match {
 			filtered = append(filtered, c)
 		}
 	}

@@ -40,6 +40,23 @@ func TestSearch_FiltersByQuery(t *testing.T) {
 	assert.NotContains(t, view, "Bob")
 }
 
+func TestSearch_FiltersByUsername(t *testing.T) {
+	chats := []project.ChatRow{
+		{ID: 1, Title: "Alice Smith", Username: "alice_s"},
+		{ID: 2, Title: "Bob", Username: "bobby"},
+	}
+	m := screens.NewSearchModel(chats, 80, 24, keys.DefaultKeyMap())
+	m, _ = typeRunes(m, "@alice_s")
+	view := m.View()
+	assert.Contains(t, view, "Alice Smith")
+	assert.NotContains(t, view, "Bob")
+
+	m = screens.NewSearchModel(chats, 80, 24, keys.DefaultKeyMap())
+	m, _ = typeRunes(m, "bobby")
+	assert.Contains(t, m.View(), "Bob")
+	assert.NotContains(t, m.View(), "Alice Smith")
+}
+
 func TestSearch_CursorNavigation(t *testing.T) {
 	m := screens.NewSearchModel(makeSearchChats(), 80, 24, nil)
 	assert.Equal(t, 0, m.Cursor())

@@ -59,6 +59,19 @@ func TestAttachmentAndSenderRowsStayInsideViewport(t *testing.T) {
 	}
 }
 
+func TestMessageBubbleWidthCappedOnWidePane(t *testing.T) {
+	ml := NewMessageList(20, 300)
+	require.Equal(t, maxBubbleWidth-bubbleFrameWidth, ml.maxContentWidth(),
+		"a very wide pane caps the bubble instead of taking three quarters of it")
+
+	msg := domain.Message{ID: 1, ChatID: 1, Text: strings.Repeat("word ", 100), Date: time.Unix(0, 0)}
+	ml.SetMessages([]domain.Message{msg})
+	for _, line := range ml.renderMessage(msg, false) {
+		require.LessOrEqual(t, lipgloss.Width(line), maxBubbleWidth,
+			"the capped bubble still fits its outer width")
+	}
+}
+
 func TestMetadataWithKeycapsStaysWithinPane(t *testing.T) {
 	for _, width := range []int{30, 40, 80} {
 		ml := NewMessageList(20, width)
