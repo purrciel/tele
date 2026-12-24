@@ -41,6 +41,7 @@ type StatusBar struct {
 	visualHasGaps  bool
 	chatListHidden bool
 	ninjaMode      bool
+	unreadCount    int
 }
 
 func NewStatusBar(width int) *StatusBar {
@@ -60,6 +61,7 @@ func (sb *StatusBar) SetPickerOpen(v bool)     { sb.pickerOpen = v }
 func (sb *StatusBar) SetVersion(v string)      { sb.version = v }
 func (sb *StatusBar) SetChatListHidden(v bool) { sb.chatListHidden = v }
 func (sb *StatusBar) SetNinjaMode(v bool)      { sb.ninjaMode = v }
+func (sb *StatusBar) SetUnreadCount(n int)     { sb.unreadCount = n }
 
 func (sb *StatusBar) SetVisualHasGaps(v bool) { sb.visualHasGaps = v }
 
@@ -134,6 +136,13 @@ func (sb *StatusBar) View() string {
 	segs := []string{modeStyle.Render(label)}
 	if sb.ninjaMode {
 		segs = append(segs, theme.S().Bar.Render("ninja"))
+	}
+	if sb.unreadCount > 0 {
+		uLabel := fmt.Sprintf("%d unread", sb.unreadCount)
+		if sb.unreadCount > 99 {
+			uLabel = "99+ unread"
+		}
+		segs = append(segs, theme.S().Bar.Render(uLabel))
 	}
 
 	// First after the mode, because it explains why nothing else on screen is

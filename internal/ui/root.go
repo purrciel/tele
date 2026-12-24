@@ -228,6 +228,11 @@ type RootModel struct {
 	help             *components.HelpModal
 	settings         *components.SettingsModal
 	confirmQuit      *components.ConfirmModal
+	confirmDelete    *components.ConfirmModal
+	pendingDelete    components.DeleteMsgRequest
+	totalUnread      int
+	paletteRecent    []string
+	paletteUsage     map[string]int
 	profile          *components.Profile
 	profileAsk       int // numbers profile requests; only the latest one's answer opens an overlay
 	openPicker       *components.OpenPicker
@@ -258,6 +263,7 @@ type RootModel struct {
 	spinnerTicking    bool
 	toastAnimTicking  bool
 	scrollAnimTicking bool
+	presenceTicking   bool
 
 	// logOut is the open log out confirmation, nil when none is (#297).
 	logOut *logOutDialog
@@ -841,6 +847,7 @@ func (m RootModel) updateInner(msg tea.Msg) (tea.Model, tea.Cmd) {
 		components.LogoTickMsg,
 		components.SpinnerTickMsg,
 		toastAnimTickMsg,
+		presenceTickMsg,
 		tea.FocusMsg,
 		tea.BlurMsg,
 		uv.DarkColorSchemeEvent,

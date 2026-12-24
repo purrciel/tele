@@ -47,6 +47,8 @@ func (m RootModel) handleChatListDelta(d *project.ChatListDelta) (RootModel, tea
 		cmd := m.setFolders(d.Folders.Filters)
 		m.folderBar.SetUnreadCounts(d.Folders.Unread)
 		m.folderBar.SetArchivePresent(d.Folders.ArchivePresent)
+		m.totalUnread = d.Folders.Unread[0]
+		m.statusBar.SetUnreadCount(m.totalUnread)
 		// The Archive folder was showing and just became empty (the last archived
 		// chat was unarchived): fall back to All Chats so the user is not
 		// stranded on an empty list.

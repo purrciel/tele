@@ -113,6 +113,12 @@ func toastAnimTickCmd() tea.Cmd {
 	})
 }
 
+func presenceTickCmd() tea.Cmd {
+	return tea.Tick(30*time.Second, func(time.Time) tea.Msg {
+		return presenceTickMsg{}
+	})
+}
+
 func readClipboardCmd() tea.Cmd {
 	return func() tea.Msg {
 		str, err := clipboardRead()

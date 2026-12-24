@@ -121,6 +121,24 @@ func (m RootModel) handleMainKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	// cancels. A quit binding with a modifier (ctrl+c and ctrl+q by default) is
 	// the escape hatch and quits without asking; a plain key never does, so
 	// rebinding quit to a bare key cannot defeat the confirmation.
+	if m.confirmDelete != nil {
+		newModal, res := m.confirmDelete.Update(msg)
+		switch res {
+		case components.ConfirmYes:
+			req := m.pendingDelete
+			m.confirmDelete = nil
+			m.pendingDelete = components.DeleteMsgRequest{}
+			next, cmd := m.handleDeleteMsg(req)
+			toastCmd := next.retiringToast(components.ToastInfo, "Message deleted")
+			return next, tea.Batch(cmd, toastCmd)
+		case components.ConfirmNo:
+			m.confirmDelete = nil
+			m.pendingDelete = components.DeleteMsgRequest{}
+			return m, nil
+		}
+		m.confirmDelete = newModal
+		return m, nil
+	}
 	if m.confirmQuit != nil {
 		newModal, res := m.confirmQuit.Update(msg)
 		switch res {

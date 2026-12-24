@@ -12,6 +12,10 @@ import (
 // toastAnimTickMsg advances the toast slide animation by one frame.
 type toastAnimTickMsg struct{}
 
+// presenceTickMsg triggers a lightweight redraw so relative "last seen" labels
+// stay fresh without waiting for input or network events.
+type presenceTickMsg struct{}
+
 // setDarkBackground records the terminal/OS theme by selecting the matching
 // slot. Every color in the app comes from the current theme, so the selected
 // slot is the whole of the state and this is the only place it changes
@@ -73,6 +77,9 @@ func (m RootModel) updateUIMsg(msg tea.Msg) (RootModel, tea.Cmd) {
 		}
 		if m.confirmQuit != nil {
 			m.confirmQuit.SetSize(msg.Width, msg.Height)
+		}
+		if m.confirmDelete != nil {
+			m.confirmDelete.SetSize(msg.Width, msg.Height)
 		}
 		if m.palette != nil {
 			m.palette.SetSize(msg.Width, msg.Height)
@@ -209,6 +216,13 @@ func (m RootModel) updateUIMsg(msg tea.Msg) (RootModel, tea.Cmd) {
 			return m, toastAnimTickCmd()
 		}
 		m.toastAnimTicking = false
+		return m, nil
+
+	case presenceTickMsg:
+		if m.presenceShouldTick() {
+			return m, presenceTickCmd()
+		}
+		m.presenceTicking = false
 		return m, nil
 
 	case components.TypingDotsTickMsg:

@@ -1,6 +1,7 @@
 package components
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/sorokin-vladimir/tele/internal/domain"
@@ -89,7 +90,17 @@ func (ml *MessageList) buildItems(msgs []domain.Message) []listItem {
 		// The divider marks the first incoming unread message; own outgoing
 		// messages never anchor it, even though their ID exceeds inboxReadMaxID.
 		if !unreadInserted && !anchor.IsOut && ml.inboxReadMaxID > 0 && anchor.ID > ml.inboxReadMaxID {
-			items = append(items, listItem{kind: itemUnreadSeparator})
+			unreadCount := 0
+			for _, ug := range groups {
+				if !ug[0].IsOut && ug[0].ID > ml.inboxReadMaxID {
+					unreadCount++
+				}
+			}
+			label := "New Messages"
+			if unreadCount > 1 {
+				label = fmt.Sprintf("New Messages (%d)", unreadCount)
+			}
+			items = append(items, listItem{kind: itemUnreadSeparator, label: label})
 			unreadInserted = true
 		}
 		items = append(items, listItem{kind: itemMessage, msg: anchor, parts: g})

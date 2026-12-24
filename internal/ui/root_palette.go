@@ -57,9 +57,64 @@ func (m RootModel) openCommandPalette() (RootModel, tea.Cmd) {
 			Keywords: c.keywords,
 		})
 	}
+	items = m.rankPaletteItems(items)
 	m.palette = components.NewCommandPalette(items, m.width, m.height)
 	m.mentionPopup = nil
 	return m, nil
+}
+
+const maxPaletteRecent = 5
+
+func (m *RootModel) recordPaletteUse(id string) {
+	if id == "" {
+		return
+	}
+	if m.paletteUsage == nil {
+		m.paletteUsage = make(map[string]int)
+	}
+	m.paletteUsage[id]++
+	next := make([]string, 0, maxPaletteRecent)
+	next = append(next, id)
+	for _, prev := range m.paletteRecent {
+		if prev == id {
+			continue
+		}
+		next = append(next, prev)
+		if len(next) >= maxPaletteRecent {
+			break
+		}
+	}
+	m.paletteRecent = next
+}
+
+// rankPaletteItems lifts recently used commands to the top (most recent first)
+// and labels them "Recent" so frequent actions are immediately accessible.
+func (m RootModel) rankPaletteItems(items []components.CommandItem) []components.CommandItem {
+	if len(m.paletteRecent) == 0 {
+		return items
+	}
+	byID := make(map[string]components.CommandItem, len(items))
+	for _, it := range items {
+		byID[it.ID] = it
+	}
+	out := make([]components.CommandItem, 0, len(items))
+	promoted := make(map[string]bool, len(m.paletteRecent))
+	for _, id := range m.paletteRecent {
+		it, ok := byID[id]
+		if !ok {
+			continue
+		}
+		it.Category = "Recent"
+		out = append(out, it)
+		promoted[id] = true
+	}
+	for _, it := range items {
+		if promoted[it.ID] {
+			continue
+		}
+		out = append(out, it)
+	}
+	return out
 }
 
 // runPaletteCommand finds the command by ID in the current context and runs
@@ -67,6 +122,7 @@ func (m RootModel) openCommandPalette() (RootModel, tea.Cmd) {
 func (m RootModel) runPaletteCommand(id string) (RootModel, tea.Cmd) {
 	for _, c := range m.paletteCommands() {
 		if c.id == id {
+			m.recordPaletteUse(id)
 			return c.run(m)
 		}
 	}
@@ -482,7 +538,11 @@ func (m RootModel) paletteCommands() []paletteCommand {
 					id: "msg.delete.me", title: "Delete message for me", category: "Message",
 					keywords: "remove delete message удалить сообщение себе",
 					run: func(cur RootModel) (RootModel, tea.Cmd) {
-						return cur.handleDeleteMsg(components.DeleteMsgRequest{MsgID: msgID, Revoke: false})
+						cur.pendingDelete = components.DeleteMsgRequest{MsgID: msgID, Revoke: false}
+						cur.confirmDelete = components.NewConfirmModalWithLabels(
+							"Delete", "Delete this message for you?", "delete", cur.width, cur.height,
+						)
+						return cur, nil
 					},
 				})
 				if isOut && !isService {
@@ -490,7 +550,11 @@ func (m RootModel) paletteCommands() []paletteCommand {
 						id: "msg.delete.everyone", title: "Delete message for everyone", category: "Message",
 						keywords: "remove revoke delete message удалить сообщение всем отозвать",
 						run: func(cur RootModel) (RootModel, tea.Cmd) {
-							return cur.handleDeleteMsg(components.DeleteMsgRequest{MsgID: msgID, Revoke: true})
+							cur.pendingDelete = components.DeleteMsgRequest{MsgID: msgID, Revoke: true}
+							cur.confirmDelete = components.NewConfirmModalWithLabels(
+								"Delete", "Delete this message for everyone?", "delete", cur.width, cur.height,
+							)
+							return cur, nil
 						},
 					})
 				}

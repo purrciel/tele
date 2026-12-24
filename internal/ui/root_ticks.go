@@ -54,6 +54,13 @@ func (m *RootModel) scrollAnimShouldTick() bool {
 	return m.screen == ScreenMain && m.chat != nil && m.chat.ScrollAnimating()
 }
 
+// presenceShouldTick reports whether the open chat displays a relative
+// last-seen/online label that should refresh periodically.
+func (m *RootModel) presenceShouldTick() bool {
+	return m.screen == ScreenMain && m.currentChatID != 0 && m.chat != nil &&
+		(m.chat.PeerOnline() || m.chat.PeerPresence().Format(m.clock()) != "")
+}
+
 // ensureAnimationTicks re-arms a tick loop whose content has become
 // visible/active while the loop was asleep (logo, spinner, toasts, viewport
 // glide). It runs after every event (in Update), so an idle→active transition
@@ -77,6 +84,10 @@ func (m *RootModel) ensureAnimationTicks() tea.Cmd {
 	if !m.scrollAnimTicking && m.scrollAnimShouldTick() {
 		m.scrollAnimTicking = true
 		cmds = append(cmds, components.ScrollAnimTickCmd())
+	}
+	if !m.presenceTicking && m.presenceShouldTick() {
+		m.presenceTicking = true
+		cmds = append(cmds, presenceTickCmd())
 	}
 	if len(cmds) == 0 {
 		return nil

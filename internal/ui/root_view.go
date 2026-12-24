@@ -200,6 +200,9 @@ func (m RootModel) View() tea.View {
 		if m.confirmQuit != nil {
 			content = overlayCenter(dimBackground(content), m.confirmQuit.View(), m.width, m.height)
 		}
+		if m.confirmDelete != nil {
+			content = overlayCenter(dimBackground(content), m.confirmDelete.View(), m.width, m.height)
+		}
 		// Bottom-anchored toasts must clear the composer: a limit warning is
 		// useless on top of the field it is about (#126). The composer grows with
 		// the draft, so the inset is read per frame.
@@ -220,6 +223,18 @@ func (m RootModel) View() tea.View {
 	content = m.fillCanvas(content)
 	v := tea.NewView(content)
 	v.AltScreen = true
+	title := "tele"
+	if m.totalUnread > 0 {
+		if m.totalUnread > 99 {
+			title = "tele (99+)"
+		} else {
+			title = fmt.Sprintf("tele (%d)", m.totalUnread)
+		}
+	}
+	if m.ninjaMode() {
+		title += " [ninja]"
+	}
+	v.WindowTitle = title
 	// Enable mouse reporting (clicks + wheel). CellMotion delivers button and
 	// wheel events; motion events while dragging are ignored.
 	v.MouseMode = tea.MouseModeCellMotion

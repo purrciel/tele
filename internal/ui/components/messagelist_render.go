@@ -640,8 +640,10 @@ func (ml *MessageList) renderSeparator(label string) []string {
 	return []string{"", line, ""}
 }
 
-func (ml *MessageList) renderUnreadSeparator() []string {
-	const label = "New Messages"
+func (ml *MessageList) renderUnreadSeparator(label string) []string {
+	if label == "" {
+		label = "New Messages"
+	}
 	labelW := lipgloss.Width(label)
 	fill := (ml.viewWidth - labelW - 2) / 2
 	if fill < 0 {
@@ -661,7 +663,7 @@ func (ml *MessageList) renderItem(i int, selected bool) []string {
 		return ml.renderSeparator(item.label)
 	}
 	if item.kind == itemUnreadSeparator {
-		return ml.renderUnreadSeparator()
+		return ml.renderUnreadSeparator(item.label)
 	}
 	if item.kind == itemOutbox {
 		return ml.renderBubble(item.msg, selected, outboxStatusGlyph(item.entry))

@@ -29,6 +29,7 @@ const (
 type ConfirmModal struct {
 	title    string
 	question string
+	yesLabel string
 	width    int
 	height   int
 }
@@ -36,7 +37,15 @@ type ConfirmModal struct {
 // NewConfirmModal builds a dialog asking question under title. width and height
 // are the terminal size, used only to bound the box.
 func NewConfirmModal(title, question string, width, height int) *ConfirmModal {
-	return &ConfirmModal{title: title, question: question, width: width, height: height}
+	return &ConfirmModal{title: title, question: question, yesLabel: "quit", width: width, height: height}
+}
+
+// NewConfirmModalWithLabels builds a dialog with a custom label for the yes hint.
+func NewConfirmModalWithLabels(title, question, yesLabel string, width, height int) *ConfirmModal {
+	if yesLabel == "" {
+		yesLabel = "yes"
+	}
+	return &ConfirmModal{title: title, question: question, yesLabel: yesLabel, width: width, height: height}
 }
 
 func (c *ConfirmModal) SetSize(w, h int) {
@@ -81,7 +90,7 @@ func (c *ConfirmModal) View() string {
 		theme.S().HelpDesc.Render(question) +
 		theme.S().HelpBg.Width(innerW-left-lipgloss.Width(question)).Render("")
 
-	hint := OverlayHint([][2]string{{"y", "quit"}, {"n", "cancel"}}, theme.T().SurfaceHelp)
+	hint := OverlayHint([][2]string{{"y", c.yesLabel}, {"n", "cancel"}}, theme.T().SurfaceHelp)
 	box := RenderBox(content, theme.S().HelpTitle.Render(c.title), "", hint, "",
 		lipgloss.RoundedBorder(), theme.T().BorderOverlay, innerW+2, 3)
 
