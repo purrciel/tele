@@ -203,3 +203,23 @@ func (a *Attachment) SaveMedia(ctx context.Context, chatID int64, msgID int, slo
 func (a *Attachment) FetchAvatar(ctx context.Context, userID, avatarID int64) (string, error) {
 	return ask[string](a, ctx, "FetchAvatar", userID, avatarID)
 }
+
+func (a *Attachment) GetRecentStickers(ctx context.Context) ([]domain.StickerItem, error) {
+	return ask[[]domain.StickerItem](a, ctx, "GetRecentStickers")
+}
+
+func (a *Attachment) GetStickerSets(ctx context.Context) ([]domain.StickerSet, error) {
+	return ask[[]domain.StickerSet](a, ctx, "GetStickerSets")
+}
+
+func (a *Attachment) GetStickerSet(ctx context.Context, set domain.StickerSet) ([]domain.StickerItem, error) {
+	return ask[[]domain.StickerItem](a, ctx, "GetStickerSet", set)
+}
+
+func (a *Attachment) SendSticker(ctx context.Context, chatID int64, sticker domain.StickerItem, replyToMsgID, topicID int) (int, error) {
+	return ask[int](a, ctx, "SendSticker", chatID, sticker, replyToMsgID, topicID)
+}
+
+func (a *Attachment) FetchStickerPreview(ctx context.Context, sticker domain.StickerItem) (string, error) {
+	return ask[string](a, ctx, "FetchStickerPreview", sticker)
+}

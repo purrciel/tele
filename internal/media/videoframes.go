@@ -7,6 +7,7 @@ import (
 	"image"
 	"io"
 	"os/exec"
+	"strings"
 )
 
 // readFrame reads exactly w*h*4 bytes from r and returns them as an *image.NRGBA
@@ -44,9 +45,12 @@ type FrameSource struct {
 // binary is missing).
 func OpenFrameSource(ctx context.Context, path string, w, h, fps int) (*FrameSource, error) {
 	cctx, cancel := context.WithCancel(ctx)
-	cmd := exec.CommandContext(cctx, "ffmpeg",
-		"-nostdin",
-		"-loglevel", "error",
+	args := []string{"-nostdin", "-loglevel", "error"}
+	if strings.HasSuffix(strings.ToLower(path), ".webm") {
+		// Force libvpx-vp9 so alpha transparency in Telegram video stickers is preserved.
+		args = append(args, "-c:v", "libvpx-vp9")
+	}
+	args = append(args,
 		"-i", path,
 		"-an",
 		"-vf", fmt.Sprintf("scale=%d:%d,fps=%d", w, h, fps),
@@ -54,6 +58,7 @@ func OpenFrameSource(ctx context.Context, path string, w, h, fps int) (*FrameSou
 		"-pix_fmt", "rgba",
 		"pipe:1",
 	)
+	cmd := exec.CommandContext(cctx, "ffmpeg", args...)
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		cancel()

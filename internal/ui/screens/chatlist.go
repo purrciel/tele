@@ -106,9 +106,10 @@ func padRow(base lipgloss.Style, n int) string {
 // than from the theme directly. Each indicator ends in a reset, so what follows
 // it inherits nothing: taking only the foreground from the token and the fill
 // from base is what keeps a selected row's highlight solid across them.
-func rowIndicators(c project.ChatRow, base lipgloss.Style) string {
+func rowIndicators(c project.ChatRow, base lipgloss.Style, quietBadges bool) string {
+	quiet := quietBadges && (c.Muted || c.Kind == project.ChatKindChannel)
 	badge := base.Bold(true).Background(theme.T().SurfaceSelected).Foreground(theme.T().TextOnSelected)
-	if c.Muted {
+	if c.Muted || quiet {
 		badge = base.Bold(true).Foreground(theme.T().TextMuted)
 	}
 	if base.GetBackground() == theme.T().SurfaceSelected {
@@ -116,6 +117,8 @@ func rowIndicators(c project.ChatRow, base lipgloss.Style) string {
 	}
 	var unread string
 	switch {
+	case (c.Unread > 0 || c.UnreadMark) && quiet:
+		unread = base.Foreground(theme.T().TextMuted).Render("•")
 	case c.Unread > 0:
 		unread = badge.Render(formatUnread(c.Unread))
 	case c.UnreadMark:
@@ -148,13 +151,18 @@ func rowIndicators(c project.ChatRow, base lipgloss.Style) string {
 // is what makes the rows chats.
 type ChatListModel struct {
 	rowList[project.ChatRow]
-	width   int
-	spinner components.Spinner
+	width       int
+	spinner     components.Spinner
+	quietBadges bool
 }
 
 func NewChatListModel() *ChatListModel {
 	return &ChatListModel{rowList: rowList[project.ChatRow]{idOf: func(r project.ChatRow) int64 { return r.ID }}}
 }
+
+// SetQuietBadges replaces numeric unread counts on channels and muted chats
+// with a calm dot so noisy feeds do not pull focus.
+func (m *ChatListModel) SetQuietBadges(v bool) { m.quietBadges = v }
 
 // TickSpinner advances the spinner frame. Called by root on SpinnerTickMsg.
 func (m *ChatListModel) TickSpinner() { m.spinner.Tick() }
@@ -285,9 +293,10 @@ func (m *ChatListModel) View() string {
 		// title. On a selected row that reads as the highlight tearing halfway
 		// across, and on an unselected one as a hole in the canvas.
 		selected := i == m.cursor && m.focused
-		base := rowBase(selected, i == activeIdx, row.Muted, row.Unread > 0 || row.UnreadMark)
+		quietUnread := m.quietBadges && (row.Muted || row.Kind == project.ChatKindChannel)
+		base := rowBase(selected, i == activeIdx, row.Muted, (row.Unread > 0 || row.UnreadMark) && !quietUnread)
 
-		badge := rowIndicators(row, base)
+		badge := rowIndicators(row, base, m.quietBadges)
 
 		rel := relNumPrefix(i, m.cursor, selected, base)
 		prefix := base.Render("    ")
@@ -303,9 +312,18 @@ func (m *ChatListModel) View() string {
 			}
 		}
 
-		lines = append(lines, rel+prefix+rowContent(row.Title, badge, inner, base, func(t string) string {
+		rowInner := inner
+		if selected && rowInner > 2 {
+			rowInner -= 2
+		}
+		rowStr := rel + prefix + rowContent(row.Title, badge, rowInner, base, func(t string) string {
 			return m.styleTitle(i, row.ID, t, base)
-		}))
+		})
+		if selected && inner > 2 {
+			capStyle := theme.NewStyle().Foreground(theme.T().SurfaceSelected)
+			rowStr = capStyle.Render("") + rowStr + capStyle.Render("")
+		}
+		lines = append(lines, rowStr)
 	}
 	return strings.Join(lines, "\n")
 }
@@ -321,8 +339,11 @@ func relNumPrefix(i, cursor int, selected bool, base lipgloss.Style) string {
 		dist = 99
 	}
 	label := fmt.Sprintf("%2d ", dist)
-	if selected || dist == 0 {
+	if selected {
 		return base.Bold(true).Render(label)
+	}
+	if dist == 0 {
+		return base.Foreground(theme.T().AccentStatusBar).Bold(true).Render(label)
 	}
 	return base.Foreground(theme.T().TextMuted).Render(label)
 }

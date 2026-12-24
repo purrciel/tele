@@ -2,7 +2,6 @@ package ui
 
 import (
 	"fmt"
-	"image/color"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -59,15 +58,16 @@ func (m RootModel) View() tea.View {
 		paneH := m.height + 1
 		innerH := paneH - 2*borderSize
 
-		activeBorder := lipgloss.DoubleBorder()
-		inactiveBorder := lipgloss.NormalBorder()
+		activeBorder := lipgloss.RoundedBorder()
+		inactiveBorder := lipgloss.RoundedBorder()
 
 		activeFg := theme.T().BorderPaneActive
+		inactiveFg := theme.T().BorderBubbleIn
 
 		foldersBorder := inactiveBorder
 		chatListBorder := inactiveBorder
 		chatBorder := inactiveBorder
-		var foldersFg, chatListFg, chatFg color.Color
+		foldersFg, chatListFg, chatFg := inactiveFg, inactiveFg, inactiveFg
 		switch m.focus {
 		case FocusFolders:
 			foldersBorder = activeBorder
@@ -202,6 +202,9 @@ func (m RootModel) View() tea.View {
 		}
 		if m.confirmDelete != nil {
 			content = overlayCenter(dimBackground(content), m.confirmDelete.View(), m.width, m.height)
+		}
+		if m.stickerPicker != nil {
+			content = overlayCenter(dimBackground(content), m.stickerPicker.View(), m.width, m.height)
 		}
 		// Bottom-anchored toasts must clear the composer: a limit warning is
 		// useless on top of the field it is about (#126). The composer grows with

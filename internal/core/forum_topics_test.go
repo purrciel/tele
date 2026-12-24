@@ -49,6 +49,18 @@ func newTopicConn() *topicConn {
 }
 
 func (c *topicConn) GetArchivedDialogs(context.Context) ([]domain.Chat, error) { return nil, nil }
+func (c *topicConn) GetRecentStickers(context.Context) ([]domain.StickerItem, error) {
+	return nil, nil
+}
+func (c *topicConn) GetStickerSets(context.Context) ([]domain.StickerSet, error) {
+	return nil, nil
+}
+func (c *topicConn) GetStickerSet(context.Context, domain.StickerSet) ([]domain.StickerItem, error) {
+	return nil, nil
+}
+func (c *topicConn) SendSticker(context.Context, domain.Peer, domain.StickerItem, int, int) (int, error) {
+	return 0, nil
+}
 
 func (c *topicConn) GetForumTopics(ctx context.Context, peer domain.Peer, after internaltg.TopicsOffset, _ int) (internaltg.ForumTopicsPage, error) {
 	c.mu.Lock()

@@ -81,6 +81,9 @@ func (m RootModel) updateUIMsg(msg tea.Msg) (RootModel, tea.Cmd) {
 		if m.confirmDelete != nil {
 			m.confirmDelete.SetSize(msg.Width, msg.Height)
 		}
+		if m.stickerPicker != nil {
+			m.stickerPicker.SetSize(msg.Width, msg.Height)
+		}
 		if m.palette != nil {
 			m.palette.SetSize(msg.Width, msg.Height)
 		}
@@ -302,6 +305,43 @@ func (m RootModel) updateUIMsg(msg tea.Msg) (RootModel, tea.Cmd) {
 			return m, cmd
 		}
 		return m, nil
+
+	case stickerRecentMsg:
+		if m.stickerPicker == nil {
+			return m, nil
+		}
+		if msg.err != nil {
+			m.stickerPicker.SetError("Failed to load recent stickers: " + msg.err.Error())
+			return m, nil
+		}
+		m.stickerPicker.SetRecent(msg.items)
+		return m, m.previewSelectedStickerCmd()
+
+	case stickerSetsMsg:
+		if m.stickerPicker == nil {
+			return m, nil
+		}
+		if msg.err == nil {
+			m.stickerPicker.SetPacks(msg.sets)
+		}
+		return m, nil
+
+	case stickerSetLoadedMsg:
+		if m.stickerPicker == nil {
+			return m, nil
+		}
+		if msg.err != nil {
+			m.stickerPicker.SetError("Failed to load sticker pack: " + msg.err.Error())
+			return m, nil
+		}
+		m.stickerPicker.SetPackStickers(msg.setID, msg.items)
+		return m, m.previewSelectedStickerCmd()
+
+	case stickerSentMsg:
+		if msg.err != nil {
+			return m, m.retiringToast(components.ToastError, "sticker send failed: "+msg.err.Error())
+		}
+		return m, m.retiringToast(components.ToastInfo, "Sticker sent")
 	}
 	return m, nil
 }

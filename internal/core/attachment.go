@@ -485,3 +485,33 @@ func (a *Attachment) InvalidateAvatar(userID, avatarID int64) {
 		s.InvalidateAvatar(userID, avatarID)
 	}
 }
+
+func (a *Attachment) GetRecentStickers(ctx context.Context) ([]domain.StickerItem, error) {
+	return call(a, ctx, func(ctx context.Context, s *seat) ([]domain.StickerItem, error) {
+		return s.GetRecentStickers(ctx)
+	})
+}
+
+func (a *Attachment) GetStickerSets(ctx context.Context) ([]domain.StickerSet, error) {
+	return call(a, ctx, func(ctx context.Context, s *seat) ([]domain.StickerSet, error) {
+		return s.GetStickerSets(ctx)
+	})
+}
+
+func (a *Attachment) GetStickerSet(ctx context.Context, set domain.StickerSet) ([]domain.StickerItem, error) {
+	return call(a, ctx, func(ctx context.Context, s *seat) ([]domain.StickerItem, error) {
+		return s.GetStickerSet(ctx, set)
+	})
+}
+
+func (a *Attachment) SendSticker(ctx context.Context, chatID int64, sticker domain.StickerItem, replyToMsgID, topicID int) (int, error) {
+	return call(a, ctx, func(ctx context.Context, s *seat) (int, error) {
+		return s.SendSticker(ctx, chatID, sticker, replyToMsgID, topicID)
+	})
+}
+
+func (a *Attachment) FetchStickerPreview(ctx context.Context, sticker domain.StickerItem) (string, error) {
+	return call(a, ctx, func(ctx context.Context, s *seat) (string, error) {
+		return s.FetchStickerPreview(ctx, sticker)
+	})
+}

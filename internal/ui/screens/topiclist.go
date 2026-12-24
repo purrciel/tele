@@ -153,5 +153,5 @@ func topicIndicators(r project.TopicRow, base lipgloss.Style) string {
 		Mentions:  r.Mentions,
 		Reactions: r.Reactions,
 		Muted:     r.Muted,
-	}, base)
+	}, base, false)
 }

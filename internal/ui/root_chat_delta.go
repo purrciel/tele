@@ -208,9 +208,7 @@ func (m RootModel) handleChatDelta(d *project.HistoryDelta) (RootModel, tea.Cmd)
 				mentionsCmd = m.readMentionsCmd(domain.HistoryKey{ChatID: c.ChatID, TopicID: c.TopicID})
 			}
 		}
-		if cmd := m.readReactionsOnScreen(c); cmd != nil {
-			return m, tea.Batch(cmd, mentionsCmd, jumpCmd)
-		}
+		reactCmd := m.readReactionsOnScreen(c)
 		// The window was anchored on the first unread: it already opens on that
 		// message, so scrolling to it again would fight the anchor. Only the
 		// scroll is skipped. Returning early here instead also skipped the media
@@ -224,7 +222,7 @@ func (m RootModel) handleChatDelta(d *project.HistoryDelta) (RootModel, tea.Cmd)
 		// thumbnail already cached from a prior visit; start its animation here
 		// since no key event will.
 		nm, gifCmd := m.ensureGifAnimForSelection()
-		return nm, tea.Batch(nm.markReadCmd(), nm.pendingDownloadCmds(c.Messages), gifCmd, mentionsCmd, jumpCmd)
+		return nm, tea.Batch(nm.markReadCmd(), nm.pendingDownloadCmds(c.Messages), gifCmd, reactCmd, mentionsCmd, jumpCmd)
 
 	case project.HistoryHeaderUpdate:
 		// Only the state around the window changed. The message list is left

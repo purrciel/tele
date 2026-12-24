@@ -162,10 +162,10 @@ func (ml *MessageList) SelectedMessageVoice() (domain.DocumentRef, bool) {
 }
 
 // SelectedMessageGIF returns the document ref of the selected message when it is
-// an animated GIF, for inline looping playback (#105 Phase 2b).
+// an animated GIF or a video (.webm) sticker, for inline looping playback (#105 Phase 2b).
 func (ml *MessageList) SelectedMessageGIF() (domain.DocumentRef, bool) {
-	if msg := ml.computeSelectedMsg(); msg != nil && msg.Media != nil &&
-		msg.Media.Kind == domain.MediaGIF && msg.Document != nil {
+	if msg := ml.computeSelectedMsg(); msg != nil && msg.Media != nil && msg.Document != nil &&
+		(msg.Media.Kind == domain.MediaGIF || domain.IsVideoSticker(msg.Media, msg.Document)) {
 		return *msg.Document, true
 	}
 	return domain.DocumentRef{}, false

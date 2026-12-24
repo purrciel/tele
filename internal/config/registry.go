@@ -155,6 +155,24 @@ var registry = []settings.Entry{
 		Applies: settings.Immediate,
 	},
 	{
+		Key:     "ui.focus_mode",
+		Process: settings.Client,
+		Group:   "ui",
+		Label:   "Focus mode",
+		Help:    "Hide channels and bots from All Chats so you only see people and groups. Search (/) and custom folders still show everything.",
+		Widget:  settings.Toggle,
+		Applies: settings.Immediate,
+	},
+	{
+		Key:     "ui.quiet_badges",
+		Process: settings.Client,
+		Group:   "ui",
+		Label:   "Quiet badges",
+		Help:    "Replace numeric unread counts on channels and muted chats with a calm dot to reduce distraction.",
+		Widget:  settings.Toggle,
+		Applies: settings.Immediate,
+	},
+	{
 		// Last of the ui keys, where every template tele has ever written puts
 		// it, so the overlay and the file read in the same order.
 		Key:     "ui.theme",

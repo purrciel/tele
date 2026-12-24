@@ -222,7 +222,7 @@ func TestStatusBar_SeparatesSegments(t *testing.T) {
 	sb.SetStatus("network down")
 	view := strip(sb.View())
 	assert.Contains(t, view, "network down")
-	assert.Contains(t, view, "│") // segment separator present
+	assert.Contains(t, view, " CHATS  network down") // pill separated by space
 }
 
 func TestStatusBar_HintsAppendedAfterStatus(t *testing.T) {
@@ -340,5 +340,5 @@ func TestStatusBar_NoVersionSetRendersNothing(t *testing.T) {
 	sb := components.NewStatusBar(80)
 	sb.SetMode(keys.ModeNormal)
 
-	assert.Equal(t, "NAV", strings.TrimSpace(strip(sb.View())))
+	assert.Equal(t, " NAV ", strings.TrimSpace(strip(sb.View())))
 }

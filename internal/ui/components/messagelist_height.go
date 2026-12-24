@@ -46,7 +46,7 @@ func (ml *MessageList) isBareMedia(msg domain.Message) bool {
 	if msg.Text != "" || msg.Forward != nil || msg.ReplyToMsgID != 0 || msg.Media == nil {
 		return false
 	}
-	if !domain.IsStaticSticker(msg.Media, msg.Document) && msg.Media.Kind != domain.MediaVideoNote {
+	if !domain.IsInlineSticker(msg.Media, msg.Document) && msg.Media.Kind != domain.MediaVideoNote {
 		return false
 	}
 	id, ok := ml.PreviewImageID(msg)

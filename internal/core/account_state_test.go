@@ -31,6 +31,18 @@ func (loginConn) GetDialogs(context.Context) ([]domain.Chat, error) {
 }
 
 func (loginConn) GetArchivedDialogs(context.Context) ([]domain.Chat, error) { return nil, nil }
+func (loginConn) GetRecentStickers(context.Context) ([]domain.StickerItem, error) {
+	return nil, nil
+}
+func (loginConn) GetStickerSets(context.Context) ([]domain.StickerSet, error) {
+	return nil, nil
+}
+func (loginConn) GetStickerSet(context.Context, domain.StickerSet) ([]domain.StickerItem, error) {
+	return nil, nil
+}
+func (loginConn) SendSticker(context.Context, domain.Peer, domain.StickerItem, int, int) (int, error) {
+	return 0, nil
+}
 
 func (c loginConn) GetDialogFilters(context.Context) ([]domain.FolderFilter, error) {
 	return c.folders, nil

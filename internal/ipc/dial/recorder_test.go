@@ -251,3 +251,23 @@ func (r *recorder) FetchAvatar(_ context.Context, userID, avatarID int64) (strin
 func (r *recorder) InvalidateAvatar(userID, avatarID int64) {
 	_ = r.took("InvalidateAvatar", userID, avatarID)
 }
+func (r *recorder) GetRecentStickers(_ context.Context) ([]domain.StickerItem, error) {
+	err := r.took("GetRecentStickers")
+	return result[[]domain.StickerItem](r, "GetRecentStickers", 0), err
+}
+func (r *recorder) GetStickerSets(_ context.Context) ([]domain.StickerSet, error) {
+	err := r.took("GetStickerSets")
+	return result[[]domain.StickerSet](r, "GetStickerSets", 0), err
+}
+func (r *recorder) GetStickerSet(_ context.Context, set domain.StickerSet) ([]domain.StickerItem, error) {
+	err := r.took("GetStickerSet", set)
+	return result[[]domain.StickerItem](r, "GetStickerSet", 0), err
+}
+func (r *recorder) SendSticker(_ context.Context, chatID int64, sticker domain.StickerItem, replyToMsgID, topicID int) (int, error) {
+	err := r.took("SendSticker", chatID, sticker, replyToMsgID, topicID)
+	return result[int](r, "SendSticker", 0), err
+}
+func (r *recorder) FetchStickerPreview(_ context.Context, sticker domain.StickerItem) (string, error) {
+	err := r.took("FetchStickerPreview", sticker)
+	return result[string](r, "FetchStickerPreview", 0), err
+}

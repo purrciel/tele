@@ -2,6 +2,7 @@ package components
 
 import (
 	"fmt"
+	"image/color"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -41,6 +42,7 @@ type StatusBar struct {
 	visualHasGaps  bool
 	chatListHidden bool
 	ninjaMode      bool
+	focusMode      bool
 	unreadCount    int
 }
 
@@ -61,6 +63,7 @@ func (sb *StatusBar) SetPickerOpen(v bool)     { sb.pickerOpen = v }
 func (sb *StatusBar) SetVersion(v string)      { sb.version = v }
 func (sb *StatusBar) SetChatListHidden(v bool) { sb.chatListHidden = v }
 func (sb *StatusBar) SetNinjaMode(v bool)      { sb.ninjaMode = v }
+func (sb *StatusBar) SetFocusMode(v bool)      { sb.focusMode = v }
 func (sb *StatusBar) SetUnreadCount(n int)     { sb.unreadCount = n }
 
 func (sb *StatusBar) SetVisualHasGaps(v bool) { sb.visualHasGaps = v }
@@ -115,7 +118,8 @@ func (sb *StatusBar) TickDownloadSpinner() {
 }
 
 func (sb *StatusBar) View() string {
-	modeStyle := theme.S().ModeNormal
+	modeBg := theme.T().AccentModeNormal
+	modeFg := theme.T().TextModeLabel
 	label := "NAV"
 	switch sb.activePane {
 	case "chatlist":
@@ -127,22 +131,25 @@ func (sb *StatusBar) View() string {
 	}
 	switch sb.mode {
 	case keys.ModeInsert:
-		modeStyle = theme.S().ModeInsert
+		modeBg = theme.T().AccentModeInsert
 		label = "WRITE"
 	case keys.ModeVisual:
 		label = "SELECT"
 	}
 
-	segs := []string{modeStyle.Render(label)}
+	segs := []string{renderStatusPill(label, modeBg, modeFg)}
 	if sb.ninjaMode {
-		segs = append(segs, theme.S().Bar.Render("ninja"))
+		segs = append(segs, renderStatusPill("ninja", theme.T().UnreadReaction, theme.T().TextModeLabel))
+	}
+	if sb.focusMode {
+		segs = append(segs, renderStatusPill("focus", theme.T().AccentInsert, theme.T().TextModeLabel))
 	}
 	if sb.unreadCount > 0 {
 		uLabel := fmt.Sprintf("%d unread", sb.unreadCount)
 		if sb.unreadCount > 99 {
 			uLabel = "99+ unread"
 		}
-		segs = append(segs, theme.S().Bar.Render(uLabel))
+		segs = append(segs, renderStatusPill(uLabel, theme.T().AccentStatusBar, theme.T().TextModeLabel))
 	}
 
 	// First after the mode, because it explains why nothing else on screen is
@@ -170,7 +177,7 @@ func (sb *StatusBar) View() string {
 		segs = append(segs, theme.S().Bar.Render(fmt.Sprintf("pane:%s key:%s", sb.activePane, sb.lastKey)))
 	}
 
-	sep := theme.S().BarSep.Render(" │ ")
+	sep := theme.S().Bar.Render(" ")
 	left := strings.Join(segs, sep)
 	if sb.width > 0 && lipgloss.Width(left) > sb.width {
 		left = xansi.Truncate(left, sb.width, "…")
@@ -188,6 +195,14 @@ func (sb *StatusBar) View() string {
 		}
 	}
 	return theme.S().Bar.Width(sb.width).Render(left)
+}
+
+// renderStatusPill draws a Material 3 rounded pill chip using the active
+// theme's wallpaper-derived tokens over the status-bar surface.
+func renderStatusPill(label string, bg, fg color.Color) string {
+	capStyle := theme.NewStyle().Background(theme.T().SurfaceStatusBar).Foreground(bg)
+	bodyStyle := theme.NewStyle().Background(bg).Foreground(fg).Bold(true)
+	return capStyle.Render("") + bodyStyle.Render(" "+label+" ") + capStyle.Render("")
 }
 
 // transferProgress renders "42% · 168/400 MB". Both sizes are in the unit of

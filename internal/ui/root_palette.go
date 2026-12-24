@@ -235,8 +235,69 @@ func (m RootModel) paletteCommands() []paletteCommand {
 				return cur, nil
 			},
 		})
+		focusOn := m.focusMode()
+		focusTitle := "Enable focus mode (hide channels & bots)"
+		if focusOn {
+			focusTitle = "Disable focus mode (show channels & bots)"
+		}
+		globals = append(globals, paletteCommand{
+			id:       "view.focus",
+			title:    focusTitle,
+			category: "View",
+			keywords: "focus mode doomscroll hide channels bots people groups фокус каналы боты люди скрыть думскроллинг",
+			run: func(cur RootModel) (RootModel, tea.Cmd) {
+				next := !cur.focusMode()
+				if err := cur.settingsStore.Set("ui.focus_mode", next); err != nil {
+					return cur, cur.retiringToast(components.ToastError, "focus mode: "+err.Error())
+				}
+				cur.chatList.ResetPosition()
+				cur.syncNinjaStatus()
+				if next {
+					cur.statusBar.SetStatus("Focus mode on — channels & bots hidden in All Chats")
+				} else {
+					cur.statusBar.SetStatus("Focus mode off — showing all chats")
+				}
+				return cur, nil
+			},
+		})
+		quietOn := m.quietBadges()
+		quietTitle := "Enable quiet badges (dots on channels & muted)"
+		if quietOn {
+			quietTitle = "Disable quiet badges (show counts)"
+		}
+		globals = append(globals, paletteCommand{
+			id:       "view.quiet_badges",
+			title:    quietTitle,
+			category: "View",
+			keywords: "quiet badges unread dots mute channels counts тихие счётчики точки каналы замьюченные",
+			run: func(cur RootModel) (RootModel, tea.Cmd) {
+				next := !cur.quietBadges()
+				if err := cur.settingsStore.Set("ui.quiet_badges", next); err != nil {
+					return cur, cur.retiringToast(components.ToastError, "quiet badges: "+err.Error())
+				}
+				cur.syncNinjaStatus()
+				if next {
+					cur.statusBar.SetStatus("Quiet badges on")
+				} else {
+					cur.statusBar.SetStatus("Quiet badges off")
+				}
+				return cur, nil
+			},
+		})
 	}
 	global("app.settings", "Settings", "App", "preferences config options настройки конфиг параметры", keys.ContextGlobal, keys.ActionShowSettings)
+	if m.currentChatID != 0 {
+		add(paletteCommand{
+			id:       "sticker.open",
+			title:    "Stickers: Open picker",
+			category: "Chat",
+			keywords: "sticker emoji pack send стикер стикеры пак отправить",
+			run: func(cur RootModel) (RootModel, tea.Cmd) {
+				cmd := cur.openStickerPicker()
+				return cur, cmd
+			},
+		})
+	}
 	global("app.help", "Keyboard shortcuts", "App", "help keybindings keys помощь подсказки клавиши шорткаты", keys.ContextGlobal, keys.ActionShowHelp)
 	global("app.reload", "Reload config and theme", "App",
 		"refresh reread colors theme config перезагрузить обновить конфиг тему цвета", keys.ContextGlobal, keys.ActionReloadConfig)

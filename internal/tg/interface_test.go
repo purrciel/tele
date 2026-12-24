@@ -123,6 +123,18 @@ func (m *mockClient) SetMuted(_ context.Context, _ domain.Peer, _ int, _ bool) e
 func (m *mockClient) AddToFolder(_ context.Context, _ int, _ domain.Peer, _ bool) error { return nil }
 
 func (m *mockClient) GetArchivedDialogs(_ context.Context) ([]domain.Chat, error) { return nil, nil }
+func (m *mockClient) GetRecentStickers(_ context.Context) ([]domain.StickerItem, error) {
+	return nil, nil
+}
+func (m *mockClient) GetStickerSets(_ context.Context) ([]domain.StickerSet, error) {
+	return nil, nil
+}
+func (m *mockClient) GetStickerSet(_ context.Context, _ domain.StickerSet) ([]domain.StickerItem, error) {
+	return nil, nil
+}
+func (m *mockClient) SendSticker(_ context.Context, _ domain.Peer, _ domain.StickerItem, _, _ int) (int, error) {
+	return 0, nil
+}
 
 func (m *mockClient) SetArchived(_ context.Context, _ domain.Peer, _ bool) error { return nil }
 

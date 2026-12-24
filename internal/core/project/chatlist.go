@@ -77,7 +77,7 @@ type ChatListContents struct {
 func BuildChatList(r Reader, w ChatListWindow) ChatListContents {
 	all := r.Chats()
 	filters := r.FolderFilters()
-	filtered := filterChats(all, w.Folder, filters)
+	filtered := filterChats(all, w.Folder, filters, w.HideNoise)
 
 	out := ChatListContents{
 		Offset:  w.Offset,
@@ -155,7 +155,7 @@ func hasUnread(r Reader, c domain.Chat) bool {
 // filterChats applies one folder to the ordered list. It is the former
 // ui.filteredChats, moved here because only the holder of the whole list can
 // window it.
-func filterChats(all []domain.Chat, folder int, filters []domain.FolderFilter) []domain.Chat {
+func filterChats(all []domain.Chat, folder int, filters []domain.FolderFilter, hideNoise bool) []domain.Chat {
 	out := make([]domain.Chat, 0, len(all))
 	switch folder {
 	case domain.ArchiveFolderID:
@@ -166,9 +166,13 @@ func filterChats(all []domain.Chat, folder int, filters []domain.FolderFilter) [
 		}
 	case 0:
 		for _, c := range all {
-			if !c.IsArchived {
-				out = append(out, c)
+			if c.IsArchived {
+				continue
 			}
+			if hideNoise && (c.Peer.IsChannel() || c.IsBot) {
+				continue
+			}
+			out = append(out, c)
 		}
 	default:
 		f, ok := filterByID(filters, folder)

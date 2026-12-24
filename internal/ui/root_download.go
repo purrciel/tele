@@ -338,6 +338,12 @@ func (m RootModel) pendingDownloadCmds(msgs []domain.Message) tea.Cmd {
 				cmds = append(cmds, fetchStickerCmd(m.ctx, m.owner, msg.ChatID, msg.ID, msg.Document.ID))
 			}
 		}
+		// Video (.webm) and animated (.tgs) stickers render their thumbnail inline (Kitty only).
+		if m.imageMode == media.ModeKitty && domain.IsStickerWithThumb(msg.Media, msg.Document) {
+			if !m.imageCache.Contains(msg.Document.ID) {
+				cmds = append(cmds, fetchVideoThumbCmd(m.ctx, m.owner, msg.ChatID, msg.ID, msg.Document.ID, false))
+			}
+		}
 	}
 	return tea.Batch(cmds...)
 }

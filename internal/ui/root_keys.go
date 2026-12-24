@@ -121,6 +121,32 @@ func (m RootModel) handleMainKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	// cancels. A quit binding with a modifier (ctrl+c and ctrl+q by default) is
 	// the escape hatch and quits without asking; a plain key never does, so
 	// rebinding quit to a bare key cannot defeat the confirmation.
+	if m.stickerPicker != nil {
+		newPicker, action := m.stickerPicker.Update(msg)
+		m.stickerPicker = newPicker
+		switch action {
+		case components.StickerActionClose:
+			m.stickerPicker = nil
+			return m, nil
+		case components.StickerActionLoadSet:
+			if set, ok := m.stickerPicker.ActiveSet(); ok {
+				return m, loadStickerSetCmd(m.ctx, m.owner, set)
+			}
+			return m, nil
+		case components.StickerActionSelect:
+			return m, m.previewSelectedStickerCmd()
+		case components.StickerActionSend:
+			if sel, ok := m.stickerPicker.Selected(); ok && m.currentChatID != 0 {
+				chatID := m.currentChatID
+				topicID := m.currentTopicID
+				m.stickerPicker = nil
+				return m, sendStickerCmd(m.ctx, m.owner, chatID, sel, 0, topicID)
+			}
+			m.stickerPicker = nil
+			return m, nil
+		}
+		return m, nil
+	}
 	if m.confirmDelete != nil {
 		newModal, res := m.confirmDelete.Update(msg)
 		switch res {

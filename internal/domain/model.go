@@ -246,6 +246,31 @@ func IsStaticSticker(m *MediaRef, d *DocumentRef) bool {
 		d != nil && d.MimeType == "image/webp"
 }
 
+// IsVideoSticker reports whether the media is a .webm video sticker.
+func IsVideoSticker(m *MediaRef, d *DocumentRef) bool {
+	return m != nil && m.Kind == MediaSticker &&
+		d != nil && d.MimeType == "video/webm"
+}
+
+// IsAnimatedSticker reports whether the media is a .tgs (Lottie) sticker.
+func IsAnimatedSticker(m *MediaRef, d *DocumentRef) bool {
+	return m != nil && m.Kind == MediaSticker &&
+		d != nil && d.MimeType == "application/x-tgsticker"
+}
+
+// IsStickerWithThumb reports whether the media is a non-static sticker (.webm
+// or .tgs) that carries an embedded thumbnail renderable inline.
+func IsStickerWithThumb(m *MediaRef, d *DocumentRef) bool {
+	return (IsVideoSticker(m, d) || IsAnimatedSticker(m, d)) &&
+		d.ThumbSize != ""
+}
+
+// IsInlineSticker reports whether a sticker can be rendered inline (static
+// WEBP, or a .webm/.tgs sticker with an embedded thumbnail).
+func IsInlineSticker(m *MediaRef, d *DocumentRef) bool {
+	return IsStaticSticker(m, d) || IsStickerWithThumb(m, d)
+}
+
 // MediaRef is the display-level description of a message's media. PhotoRef
 // remains the download-capable reference and is set only for photos.
 type MediaRef struct {

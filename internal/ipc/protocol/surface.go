@@ -55,8 +55,13 @@ var surface = map[string]any{
 	"FetchMedia":       core.Surface.FetchMedia,
 	"SaveMedia":        core.Surface.SaveMedia,
 	"InvalidateMedia":  core.Surface.InvalidateMedia,
-	"FetchAvatar":      core.Surface.FetchAvatar,
-	"InvalidateAvatar": core.Surface.InvalidateAvatar,
+	"FetchAvatar":         core.Surface.FetchAvatar,
+	"InvalidateAvatar":    core.Surface.InvalidateAvatar,
+	"GetRecentStickers":   core.Surface.GetRecentStickers,
+	"GetStickerSets":      core.Surface.GetStickerSets,
+	"GetStickerSet":       core.Surface.GetStickerSet,
+	"SendSticker":         core.Surface.SendSticker,
+	"FetchStickerPreview": core.Surface.FetchStickerPreview,
 }
 
 // Reads are the calls that change nothing about the account: what it holds,
@@ -71,6 +76,7 @@ var (
 		"SearchContacts", "Chats", "Topics", "Chat", "ResolveChat", "History", "HistoryAround", "SearchMessages",
 		"FolderFilters", "GetParticipants", "KnownUser", "GetUser",
 		"FetchMedia", "SaveMedia", "InvalidateMedia", "FetchAvatar", "InvalidateAvatar",
+		"GetRecentStickers", "GetStickerSets", "GetStickerSet", "FetchStickerPreview",
 		"AwaitSend",
 	)
 	Writes = set(
@@ -78,7 +84,7 @@ var (
 		"SetMuted", "SetArchived", "SetUnreadMark", "AddToFolder",
 		"MarkRead", "SetFocus", "ReadReactions", "ReadMentions",
 		"EditMessage", "DeleteMessages", "SendReaction", "Forward", "SetTyping", "SaveDraft",
-		"Send", "SendMedia", "RetryOutbox", "DiscardOutbox",
+		"Send", "SendMedia", "SendSticker", "RetryOutbox", "DiscardOutbox",
 	)
 )
 

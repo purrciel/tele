@@ -37,6 +37,8 @@ type UIConfig struct {
 	DateFormat    string              `mapstructure:"date_format"`
 	HistoryLimit  int                 `mapstructure:"history_limit"`
 	ConfirmQuit   bool                `mapstructure:"confirm_quit"`
+	FocusMode     bool                `mapstructure:"focus_mode"`
+	QuietBadges   bool                `mapstructure:"quiet_badges"`
 	Notifications NotificationsConfig `mapstructure:"notifications"`
 	Toasts        ToastsConfig        `mapstructure:"toasts"`
 }

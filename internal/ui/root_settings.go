@@ -3,6 +3,7 @@ package ui
 import (
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/sorokin-vladimir/tele/internal/core/project"
 	"github.com/sorokin-vladimir/tele/internal/ui/components"
 	"github.com/sorokin-vladimir/tele/internal/ui/keys"
 )
@@ -47,5 +48,41 @@ func (m RootModel) ninjaMode() bool {
 func (m RootModel) syncNinjaStatus() {
 	if m.statusBar != nil {
 		m.statusBar.SetNinjaMode(m.ninjaMode())
+		m.statusBar.SetFocusMode(m.focusMode())
 	}
+	if m.chatList != nil {
+		m.chatList.SetQuietBadges(m.quietBadges())
+	}
+	m.pushChatListFocusWindow()
+}
+
+func (m RootModel) focusMode() bool {
+	if m.settingsStore == nil {
+		return false
+	}
+	v, _ := m.settingsStore.Value("ui.focus_mode")
+	on, ok := v.(bool)
+	return ok && on
+}
+
+func (m RootModel) quietBadges() bool {
+	if m.settingsStore == nil {
+		return false
+	}
+	v, _ := m.settingsStore.Value("ui.quiet_badges")
+	on, ok := v.(bool)
+	return ok && on
+}
+
+func (m RootModel) pushChatListFocusWindow() {
+	if m.owner == nil || m.chatListSub == 0 || m.chatList == nil {
+		return
+	}
+	offset, limit, _ := m.chatList.WindowRequest()
+	m.owner.MoveWindow(m.chatListSub, project.ChatListWindow{
+		Folder:    m.activeFolder,
+		Offset:    offset,
+		Limit:     limit,
+		HideNoise: m.focusMode(),
+	})
 }

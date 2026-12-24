@@ -16,9 +16,10 @@ type Window interface{ isWindow() }
 // ChatListWindow is a slice of the ordered, folder-filtered chat list. Folder 0
 // is All Chats; domain.ArchiveFolderID is the Archive virtual folder.
 type ChatListWindow struct {
-	Folder int
-	Offset int
-	Limit  int
+	Folder    int
+	Offset    int
+	Limit     int
+	HideNoise bool // when true and Folder == 0, hide channels and bots (focus mode)
 }
 
 func (ChatListWindow) isWindow() {}

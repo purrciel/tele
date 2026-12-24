@@ -173,7 +173,8 @@ func TestStatusBar_VersionFillerAndTextKeepBarStyle(t *testing.T) {
 	// The filler between the segments and the version must carry the bar
 	// background itself: the preceding run ends with a reset, so plain spaces
 	// would show the terminal background instead.
-	gap := 80 - lipgloss.Width(theme.S().ModeNormal.Render("NAV")) - lipgloss.Width("v1.2.3")
+	pill := renderStatusPill("NAV", theme.T().AccentModeNormal, theme.T().TextModeLabel)
+	gap := 80 - lipgloss.Width(pill) - lipgloss.Width("v1.2.3")
 	assert.Contains(t, out, theme.S().Bar.Render(strings.Repeat(" ", gap)))
 	// The version reads in the bar's normal text color, like a hint's wording.
 	assert.Contains(t, out, theme.S().Bar.Render("v1.2.3"))

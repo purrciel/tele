@@ -127,6 +127,13 @@ type Surface interface {
 	// file, so the client never has to notice the change itself.
 	FetchAvatar(ctx context.Context, userID, avatarID int64) (string, error)
 	InvalidateAvatar(userID, avatarID int64)
+
+	// Stickers: list recent/installed packs, preview, and send without re-uploading.
+	GetRecentStickers(ctx context.Context) ([]domain.StickerItem, error)
+	GetStickerSets(ctx context.Context) ([]domain.StickerSet, error)
+	GetStickerSet(ctx context.Context, set domain.StickerSet) ([]domain.StickerItem, error)
+	SendSticker(ctx context.Context, chatID int64, sticker domain.StickerItem, replyToMsgID, topicID int) (int, error)
+	FetchStickerPreview(ctx context.Context, sticker domain.StickerItem) (string, error)
 }
 
 // The in-process attachment offers the whole surface; asserted here so the

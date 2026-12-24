@@ -27,6 +27,8 @@ func defaultValues() map[string]any {
 		"privacy.ninja_mode":         false,
 		"ui.history_limit":           50,
 		"ui.confirm_quit":            false,
+		"ui.focus_mode":              false,
+		"ui.quiet_badges":            false,
 		"ui.notifications.desktop":   true,
 		"ui.notifications.toast":     true,
 		"ui.notifications.preview":   true,

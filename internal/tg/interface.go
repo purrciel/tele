@@ -112,6 +112,14 @@ type Client interface {
 	GetArchivedDialogs(ctx context.Context) ([]domain.Chat, error)
 	// SetArchived moves a peer into (archived) or out of the Archive folder.
 	SetArchived(ctx context.Context, peer domain.Peer, archived bool) error
+	// GetRecentStickers fetches the user's recently used stickers.
+	GetRecentStickers(ctx context.Context) ([]domain.StickerItem, error)
+	// GetStickerSets fetches all installed sticker packs on the account.
+	GetStickerSets(ctx context.Context) ([]domain.StickerSet, error)
+	// GetStickerSet fetches all stickers belonging to a specific pack.
+	GetStickerSet(ctx context.Context, set domain.StickerSet) ([]domain.StickerItem, error)
+	// SendSticker sends an existing sticker document without re-uploading.
+	SendSticker(ctx context.Context, peer domain.Peer, sticker domain.StickerItem, replyToMsgID, topicID int) (int, error)
 	// Downloads are streams: the owner writes them to disk and hands clients a
 	// path, so nothing here returns bytes or a decoded image (#196).
 	//

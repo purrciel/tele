@@ -230,6 +230,7 @@ type RootModel struct {
 	confirmQuit      *components.ConfirmModal
 	confirmDelete    *components.ConfirmModal
 	pendingDelete    components.DeleteMsgRequest
+	stickerPicker    *components.StickerPicker
 	totalUnread      int
 	paletteRecent    []string
 	paletteUsage     map[string]int
@@ -848,6 +849,10 @@ func (m RootModel) updateInner(msg tea.Msg) (tea.Model, tea.Cmd) {
 		components.SpinnerTickMsg,
 		toastAnimTickMsg,
 		presenceTickMsg,
+		stickerRecentMsg,
+		stickerSetsMsg,
+		stickerSetLoadedMsg,
+		stickerSentMsg,
 		tea.FocusMsg,
 		tea.BlurMsg,
 		uv.DarkColorSchemeEvent,
