@@ -168,6 +168,7 @@ func (m RootModel) handleMainKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		newSettings, res := m.settings.Update(msg)
 		if !res.Open {
 			m.settings = nil
+			m.syncNinjaStatus()
 			return m, nil
 		}
 		m.settings = newSettings

@@ -823,3 +823,15 @@ func (c *GotdClient) SetTyping(ctx context.Context, peer domain.Peer, topicID in
 	}
 	return err
 }
+
+func (c *GotdClient) SetOffline(ctx context.Context) error {
+	api, err := c.acquireAPI()
+	if err != nil {
+		return nil //nolint:nilerr // status update is best-effort; ignore when not connected
+	}
+	_, err = api.AccountUpdateStatus(ctx, true)
+	if err != nil {
+		c.traceLog.Debug("SetOffline failed", zap.Error(err))
+	}
+	return err
+}

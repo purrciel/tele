@@ -70,6 +70,7 @@ func (o *Owner) Forward(ctx context.Context, fromChatID int64, target domain.His
 		return err
 	}
 	o.bumpForwardTarget(fromChatID, toChatID, msgIDs)
+	o.sendOfflineAsync()
 	o.log.Debug("forward: done, target bumped",
 		zap.Int64("to_chat", toChatID),
 		zap.Int("held_in_store", len(o.state.Store().Messages(domain.HistoryKey{ChatID: toChatID}))))
@@ -128,6 +129,7 @@ func (o *Owner) SendReaction(ctx context.Context, chatID int64, msgID int, emoji
 		return false, err
 	}
 	o.log.Debug("reaction: sent", zap.Int64("chat_id", chatID), zap.Int("msg_id", msgID))
+	o.sendOfflineAsync()
 	if confirmed != nil && !holdsOnlyOurs(confirmed, sent) {
 		o.log.Debug("reaction: not kept",
 			zap.Int64("chat_id", chatID), zap.Int("msg_id", msgID), zap.String("sent", sent),
@@ -248,6 +250,7 @@ func (o *Owner) DeleteMessages(ctx context.Context, chatID int64, msgIDs []int, 
 			return err
 		}
 	}
+	o.sendOfflineAsync()
 	return nil
 }
 
@@ -278,5 +281,6 @@ func (o *Owner) EditMessage(ctx context.Context, chatID int64, msgID int, text s
 		o.state.ApplyEditRestore(prev)
 		return err
 	}
+	o.sendOfflineAsync()
 	return nil
 }

@@ -69,6 +69,7 @@ func (o *Owner) attemptMedia(ctx context.Context, e domain.OutboxEntry) {
 		return
 	}
 	o.recordSentMedia(e, peer, ids)
+	o.sendOfflineAsync()
 }
 
 // checkParts confirms every file is still there before any bytes go up. A file

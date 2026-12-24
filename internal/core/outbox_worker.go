@@ -101,6 +101,7 @@ func (o *Owner) attempt(ctx context.Context, e domain.OutboxEntry) {
 		return
 	}
 	o.recordSent(e, sent)
+	o.sendOfflineAsync()
 }
 
 // recordFailure applies the queue's policy to a refused send.

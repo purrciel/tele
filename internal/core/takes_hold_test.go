@@ -119,3 +119,39 @@ func TestTakesHold_ui_history_limit(t *testing.T) {
 
 	assert.Equal(t, []int{50, 120}, conn.limits, "the next fetch did not ask for the new limit")
 }
+
+func TestTakesHold_privacy_ninja_mode(t *testing.T) {
+	stub := &stubClient{}
+	o, st := newCmdOwner(t, stub)
+	st.SetChat(domain.Chat{ID: 1, Peer: domain.Peer{ID: 1, Type: domain.PeerUser}, ReadInboxMaxID: 10})
+
+	cfg := &config.Config{}
+	cfg.Privacy.NinjaMode = true
+	o.SetConfig(cfg)
+	o.Stop()
+
+	stub.sendMu.Lock()
+	offlineCalls := stub.offlineCalls
+	stub.sendMu.Unlock()
+	assert.Equal(t, 1, offlineCalls, "enabling ninja mode should send SetOffline")
+
+	// Fresh owner with ninja mode enabled to verify read/typing suppression.
+	stub2 := &stubClient{}
+	o2, st2 := newCmdOwner(t, stub2)
+	st2.SetChat(domain.Chat{ID: 1, Peer: domain.Peer{ID: 1, Type: domain.PeerUser}, ReadInboxMaxID: 10})
+	o2.SetConfig(cfg)
+
+	assert.NoError(t, o2.MarkRead(context.Background(), domain.HistoryKey{ChatID: 1}, 20))
+	assert.NoError(t, o2.ReadReactions(context.Background(), domain.HistoryKey{ChatID: 1}))
+	assert.NoError(t, o2.ReadMentions(context.Background(), domain.HistoryKey{ChatID: 1}))
+	assert.NoError(t, o2.SetTyping(context.Background(), domain.HistoryKey{ChatID: 1}, domain.TypingActionTyping))
+	o2.Stop()
+
+	assert.Zero(t, stub2.readTo, "ninja mode must suppress MarkRead")
+	assert.Empty(t, stub2.reactionsReadIn, "ninja mode must suppress ReadReactions")
+	assert.Empty(t, stub2.mentionsReadIn, "ninja mode must suppress ReadMentions")
+	assert.Zero(t, stub2.typingCalls, "ninja mode must suppress SetTyping")
+	chat, ok := st2.GetChat(1)
+	assert.True(t, ok)
+	assert.Equal(t, 10, chat.ReadInboxMaxID, "ninja mode must not advance local read pointer")
+}

@@ -126,6 +126,7 @@ func TestRegistry_TheHostsSettings(t *testing.T) {
 		"avatars.disk_cache_size",
 		"cli.account_commands",
 		"photos.disk_cache_size",
+		"privacy.ninja_mode",
 		"proxy.password",
 		"proxy.port",
 		"proxy.secret",

@@ -324,6 +324,15 @@ var registry = []settings.Entry{
 		Applies: settings.Immediate,
 		Choices: []string{"all", "read", "none"},
 	},
+	{
+		Key:     "privacy.ninja_mode",
+		Process: settings.Host,
+		Group:   "privacy",
+		Label:   "Ninja mode",
+		Help:    "Suppress read receipts, reaction/mention reads and typing indicators, and send offline status when enabled and after outgoing writes.",
+		Widget:  settings.Toggle,
+		Applies: settings.Immediate,
+	},
 }
 
 // excluded names a field of Config that is deliberately not a setting, and says

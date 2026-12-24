@@ -130,6 +130,13 @@ type AvatarsConfig struct {
 	DiskCacheSize int64 `mapstructure:"disk_cache_size"`
 }
 
+type PrivacyConfig struct {
+	// NinjaMode keeps the account as quiet as MTProto allows: suppresses read
+	// receipts, reaction/mention reads and typing indicators, and sends
+	// account.updateStatus(offline: true) when enabled and after writes.
+	NinjaMode bool `mapstructure:"ninja_mode"`
+}
+
 type Config struct {
 	Telegram TelegramConfig `mapstructure:"telegram"`
 	// Proxy is how tele reaches Telegram. Its type lives in internal/proxy
@@ -137,6 +144,7 @@ type Config struct {
 	// one stops the start rather than falling back to its default, and the
 	// reason is that its default is a direct connection (ADR 0017).
 	Proxy       proxy.Config              `mapstructure:"proxy"`
+	Privacy     PrivacyConfig             `mapstructure:"privacy"`
 	UI          UIConfig                  `mapstructure:"ui"`
 	Photos      PhotosConfig              `mapstructure:"photos"`
 	Avatars     AvatarsConfig             `mapstructure:"avatars"`

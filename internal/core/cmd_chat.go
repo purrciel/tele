@@ -62,6 +62,9 @@ func (o *Owner) SetArchived(ctx context.Context, chatID int64, archived bool) er
 // Telegram confirms, because an unread count running ahead of the server would
 // be wrong in the direction a user notices.
 func (o *Owner) MarkRead(ctx context.Context, h domain.HistoryKey, maxID int) error {
+	if o.ninjaMode() {
+		return nil
+	}
 	chatID := h.ChatID
 	peer, err := o.peer(chatID)
 	if err != nil {
@@ -126,6 +129,9 @@ func (o *Owner) markForumRead(ctx context.Context, peer domain.Peer, h domain.Hi
 //
 // In a forum the reactions read are one topic's (#275).
 func (o *Owner) ReadReactions(ctx context.Context, h domain.HistoryKey) error {
+	if o.ninjaMode() {
+		return nil
+	}
 	peer, err := o.peer(h.ChatID)
 	if err != nil {
 		return err
@@ -142,6 +148,9 @@ func (o *Owner) ReadReactions(ctx context.Context, h domain.HistoryKey) error {
 // up front for the same reason as ReadReactions. In a forum the mentions read
 // are one topic's.
 func (o *Owner) ReadMentions(ctx context.Context, h domain.HistoryKey) error {
+	if o.ninjaMode() {
+		return nil
+	}
 	peer, err := o.peer(h.ChatID)
 	if err != nil {
 		return err

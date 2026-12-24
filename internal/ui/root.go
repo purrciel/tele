@@ -548,6 +548,10 @@ func (m RootModel) TmpDir() string {
 func (m RootModel) Init() tea.Cmd {
 	m.statusBar.SetVerbose(m.verbose)
 	m.statusBar.SetActivePane("chatlist")
+	if asks, ok := m.settingsStore.(interface{ Refresh() }); ok {
+		asks.Refresh()
+	}
+	m.syncNinjaStatus()
 	// The logo loop is started by ensureAnimationTicks on the first event (the
 	// login splash is visible at startup). Init probes the background color once
 	// and enables OS color-scheme reports (mode 2031) for event-driven theme

@@ -205,8 +205,34 @@ func (o *Owner) Config() *config.Config { return o.cfg.Load() }
 // SetConfig installs a reloaded config. One store at the root, the way a theme
 // is installed: no reader can see half of a change.
 func (o *Owner) SetConfig(cfg *config.Config) {
+	prev := o.cfg.Load()
 	o.cfg.Store(cfg)
 	o.historyPageIs(cfg.UI.HistoryLimit)
+	wasNinja := prev != nil && prev.Privacy.NinjaMode
+	if cfg != nil && cfg.Privacy.NinjaMode && !wasNinja {
+		o.sendOfflineAsync()
+	}
+}
+
+// ninjaMode reports whether ninja mode is currently enabled in config.
+func (o *Owner) ninjaMode() bool {
+	cfg := o.cfg.Load()
+	return cfg != nil && cfg.Privacy.NinjaMode
+}
+
+// sendOfflineAsync asks Telegram to mark the account offline in the background
+// when ninja mode is enabled. Best-effort: a timeout or disconnect is ignored.
+func (o *Owner) sendOfflineAsync() {
+	if !o.ninjaMode() || o.client == nil {
+		return
+	}
+	o.spawn(func() {
+		ctx, cancel := context.WithTimeout(o.ctx, 5*time.Second)
+		defer cancel()
+		if err := o.client.SetOffline(ctx); err != nil {
+			o.log.Debug("ninja: SetOffline failed", zap.Error(err))
+		}
+	})
 }
 
 // SetOnAuth registers a callback fired once the account is known, so a client

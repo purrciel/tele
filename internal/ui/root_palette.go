@@ -42,6 +42,10 @@ func (m RootModel) runGlobalAction(action keys.Action) func(RootModel) (RootMode
 
 // openCommandPalette builds the context-aware command list and opens it.
 func (m RootModel) openCommandPalette() (RootModel, tea.Cmd) {
+	if asks, ok := m.settingsStore.(interface{ Refresh() }); ok {
+		asks.Refresh()
+		m.syncNinjaStatus()
+	}
 	cmds := m.paletteCommands()
 	items := make([]components.CommandItem, 0, len(cmds))
 	for _, c := range cmds {
@@ -150,6 +154,32 @@ func (m RootModel) paletteCommands() []paletteCommand {
 	global("focus.chat", "Focus chat", "View", "pane messages conversation чат сообщения фокус", keys.ContextGlobal, keys.ActionFocusChat)
 	global("view.zen", "Toggle chat list (zen mode)", "View",
 		"hide show sidebar full width focus скрыть показать список чатов зен режим полный экран", keys.ContextGlobal, keys.ActionToggleChatList)
+	if m.settingsStore != nil {
+		on := m.ninjaMode()
+		title := "Enable ninja mode"
+		if on {
+			title = "Disable ninja mode"
+		}
+		globals = append(globals, paletteCommand{
+			id:       "privacy.ninja",
+			title:    title,
+			category: "Privacy",
+			keywords: "ninja ghost invisible offline privacy status read typing ниндзя невидимка призрак оффлайн скрыть онлайн статус",
+			run: func(cur RootModel) (RootModel, tea.Cmd) {
+				next := !cur.ninjaMode()
+				if err := cur.settingsStore.Set("privacy.ninja_mode", next); err != nil {
+					return cur, cur.retiringToast(components.ToastError, "ninja mode: "+err.Error())
+				}
+				cur.syncNinjaStatus()
+				if next {
+					cur.statusBar.SetStatus("Ninja mode on")
+				} else {
+					cur.statusBar.SetStatus("Ninja mode off")
+				}
+				return cur, nil
+			},
+		})
+	}
 	global("app.settings", "Settings", "App", "preferences config options настройки конфиг параметры", keys.ContextGlobal, keys.ActionShowSettings)
 	global("app.help", "Keyboard shortcuts", "App", "help keybindings keys помощь подсказки клавиши шорткаты", keys.ContextGlobal, keys.ActionShowHelp)
 	global("app.reload", "Reload config and theme", "App",

@@ -10,6 +10,9 @@ import (
 // topic being written in. It carries no state: the indicator is ephemeral and
 // belongs to whoever is watching.
 func (o *Owner) SetTyping(ctx context.Context, h domain.HistoryKey, action domain.TypingAction) error {
+	if o.ninjaMode() {
+		return nil
+	}
 	peer, err := o.peer(h.ChatID)
 	if err != nil {
 		return err

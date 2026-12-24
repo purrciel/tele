@@ -40,6 +40,7 @@ type StatusBar struct {
 	hostAway       string
 	visualHasGaps  bool
 	chatListHidden bool
+	ninjaMode      bool
 }
 
 func NewStatusBar(width int) *StatusBar {
@@ -58,6 +59,7 @@ func (sb *StatusBar) SetAttachStaged(v bool)   { sb.attachStaged = v }
 func (sb *StatusBar) SetPickerOpen(v bool)     { sb.pickerOpen = v }
 func (sb *StatusBar) SetVersion(v string)      { sb.version = v }
 func (sb *StatusBar) SetChatListHidden(v bool) { sb.chatListHidden = v }
+func (sb *StatusBar) SetNinjaMode(v bool)      { sb.ninjaMode = v }
 
 func (sb *StatusBar) SetVisualHasGaps(v bool) { sb.visualHasGaps = v }
 
@@ -130,6 +132,9 @@ func (sb *StatusBar) View() string {
 	}
 
 	segs := []string{modeStyle.Render(label)}
+	if sb.ninjaMode {
+		segs = append(segs, theme.S().Bar.Render("ninja"))
+	}
 
 	// First after the mode, because it explains why nothing else on screen is
 	// moving. In the bar's own colours: the theme's warning colour is chosen

@@ -33,6 +33,12 @@ telegram:
 # $XDG_STATE_HOME/tele, or ~/.local/state/tele when that is unset.
 # state_dir: ~/.local/state/tele
 
+privacy:
+  # Ninja mode keeps you as quiet as MTProto allows: suppresses read receipts,
+  # reaction/mention reads and typing indicators, and sends offline status when
+  # enabled and after outgoing writes.
+  ninja_mode: false
+
 ui:
   history_limit: 50
 

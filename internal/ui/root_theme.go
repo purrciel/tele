@@ -134,6 +134,7 @@ func (m RootModel) applyFromDisk() (RootModel, *theme.Loaded, []string, error) {
 // about itself.
 func (m RootModel) applySettingChange() (RootModel, tea.Cmd) {
 	m, _, _, err := m.applyFromDisk()
+	m.syncNinjaStatus()
 	if err != nil {
 		return m, m.retiringToast(components.ToastError, "setting saved but not applied: "+err.Error())
 	}

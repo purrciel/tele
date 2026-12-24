@@ -162,6 +162,10 @@ func (m *mockClient) SetTyping(_ context.Context, _ domain.Peer, _ int, _ domain
 	return nil
 }
 
+func (m *mockClient) SetOffline(_ context.Context) error {
+	return nil
+}
+
 func (m *mockClient) SaveDraft(_ context.Context, _ domain.Peer, _ int, _ string) error {
 	return nil
 }

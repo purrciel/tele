@@ -50,6 +50,7 @@ type stubClient struct {
 	forwardedIDs  []int
 	sentText      string
 	typingCalls   int
+	offlineCalls  int
 	draftText     string
 	searchedFor   string
 	searchLimit   int
@@ -159,6 +160,13 @@ type discussionRead struct{ topic, maxID int }
 
 func (s *stubClient) ReadDiscussion(_ context.Context, _ domain.Peer, topic, maxID int) error {
 	s.discussions = append(s.discussions, discussionRead{topic: topic, maxID: maxID})
+	return s.err
+}
+
+func (s *stubClient) SetOffline(_ context.Context) error {
+	s.sendMu.Lock()
+	s.offlineCalls++
+	s.sendMu.Unlock()
 	return s.err
 }
 

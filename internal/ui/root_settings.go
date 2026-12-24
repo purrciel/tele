@@ -34,3 +34,18 @@ func (m RootModel) SettingsOpen() bool { return m.settings != nil }
 
 // Settings is the open overlay, or nil.
 func (m RootModel) Settings() *components.SettingsModal { return m.settings }
+
+func (m RootModel) ninjaMode() bool {
+	if m.settingsStore == nil {
+		return false
+	}
+	v, _ := m.settingsStore.Value("privacy.ninja_mode")
+	on, ok := v.(bool)
+	return ok && on
+}
+
+func (m RootModel) syncNinjaStatus() {
+	if m.statusBar != nil {
+		m.statusBar.SetNinjaMode(m.ninjaMode())
+	}
+}
