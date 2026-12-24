@@ -70,6 +70,7 @@ func (m RootModel) focusPane(target Focus) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.matcher.Reset()
+	m.listCount = 0
 	if m.focus == FocusChat && m.vimState.Mode == keys.ModeVisual {
 		m.endVisual()
 	}

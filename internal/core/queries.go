@@ -107,6 +107,7 @@ func (o *Owner) knownUser(userID int64) (domain.User, bool) {
 			// invent a surname; getFullUser replaces both.
 			FirstName: chat.Title,
 			Online:    chat.Online,
+			Presence:  chat.Presence,
 			IsBot:     chat.IsBot,
 			IsContact: chat.IsContact,
 		}, true

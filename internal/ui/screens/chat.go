@@ -196,6 +196,7 @@ type ChatHeader struct {
 	IsUser          bool
 	IsGroup         bool
 	Online          bool
+	Presence        domain.Presence
 	ReadOutboxMaxID int
 }
 
@@ -234,7 +235,23 @@ func (m *ChatModel) Close() {
 }
 
 // PeerOnline reports the open chat's presence, for the pane-title dot.
-func (m *ChatModel) PeerOnline() bool { return m.header.IsUser && m.header.Online }
+func (m *ChatModel) PeerOnline() bool {
+	return m.header.IsUser && (m.header.Online || m.header.Presence.IsOnline())
+}
+
+// PeerPresence reports the open 1:1 chat's full presence (online / last seen).
+func (m *ChatModel) PeerPresence() domain.Presence {
+	if !m.header.IsUser {
+		return domain.Presence{}
+	}
+	if m.header.Presence.Kind != domain.PresenceUnknown {
+		return m.header.Presence
+	}
+	if m.header.Online {
+		return domain.Presence{Kind: domain.PresenceOnline}
+	}
+	return domain.Presence{}
+}
 
 // IsGroup reports whether the open chat is a group or a channel, the only
 // chats with members to mention. It is false until the chat's header arrives

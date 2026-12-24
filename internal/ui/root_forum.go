@@ -232,6 +232,7 @@ func chatHeader(c project.HistoryContents) screens.ChatHeader {
 		IsUser:          c.IsUser,
 		IsGroup:         c.IsGroup,
 		Online:          c.Online,
+		Presence:        c.Presence,
 		ReadOutboxMaxID: c.ReadOutboxMaxID,
 	}
 }

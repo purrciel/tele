@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"fmt"
 	"image/color"
 	"strings"
 
@@ -80,6 +81,10 @@ func (m RootModel) View() tea.View {
 		}
 
 		chatListTitle := "[1] Chats"
+		chatListBadge := ""
+		if m.listCount > 0 && m.focus == FocusChatList {
+			chatListBadge = theme.NewStyle().Foreground(theme.T().AccentStatusBar).Render(fmt.Sprintf("%d…", m.listCount))
+		}
 		middleView, middleScroll := m.chatList.View(), m.chatList.ScrollInfo()
 		if m.forum != nil {
 			// A forum's topic list fills the pane where the chat list was (#275).
@@ -91,7 +96,9 @@ func (m RootModel) View() tea.View {
 		if m.chat.IsTyping() {
 			chatDot = m.chat.TypingLabel()
 		} else if m.chat.PeerOnline() {
-			chatDot = theme.NewStyle().Foreground(theme.T().StatusOnline).Render("●")
+			chatDot = theme.NewStyle().Foreground(theme.T().StatusOnline).Render("● online")
+		} else if label := m.chat.PeerPresence().Format(m.clock()); label != "" {
+			chatDot = theme.NewStyle().Foreground(theme.T().TextMuted).Render(label)
 		}
 
 		var main string
@@ -112,7 +119,7 @@ func (m RootModel) View() tea.View {
 			chatListSB := &components.Scrollbar{Info: middleScroll, TrackTop: 0, TrackLen: innerH}
 			chatSB := &components.Scrollbar{Info: m.chat.ScrollInfo(), TrackTop: 0, TrackLen: m.chat.MessageListHeight()}
 			foldersView := components.RenderBox(m.folderBar.View(), "[0] Folders", "", "", "", foldersBorder, foldersFg, sidebarW, innerH, foldersSB)
-			chatListView := components.RenderBox(middleView, chatListTitle, "", "", "", chatListBorder, chatListFg, chatlistW, innerH, chatListSB)
+			chatListView := components.RenderBox(middleView, chatListTitle, chatListBadge, "", "", chatListBorder, chatListFg, chatlistW, innerH, chatListSB)
 			chatView := components.RenderBox(m.chat.View(), chatTitle, chatDot, "", "", chatBorder, chatFg, chatW, innerH, chatSB)
 			main = joinPanes(foldersView, chatListView, chatView)
 			chatPanelLeft = sidebarW + chatlistW
@@ -125,7 +132,7 @@ func (m RootModel) View() tea.View {
 			chatWidth := rightW - 2*borderSize + 2
 			chatListSB := &components.Scrollbar{Info: middleScroll, TrackTop: 0, TrackLen: innerH}
 			chatSB := &components.Scrollbar{Info: m.chat.ScrollInfo(), TrackTop: 0, TrackLen: m.chat.MessageListHeight()}
-			chatListView := components.RenderBox(middleView, chatListTitle, "", "", "", chatListBorder, chatListFg, chatListWidth, innerH, chatListSB)
+			chatListView := components.RenderBox(middleView, chatListTitle, chatListBadge, "", "", chatListBorder, chatListFg, chatListWidth, innerH, chatListSB)
 			chatView := components.RenderBox(m.chat.View(), chatTitle, chatDot, "", "", chatBorder, chatFg, chatWidth, innerH, chatSB)
 			main = joinPanes(chatListView, chatView)
 			chatPanelLeft = chatListWidth

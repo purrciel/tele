@@ -62,9 +62,10 @@ type Change struct {
 	Message domain.Message
 	MsgID   int
 	MsgIDs  []int
-	Draft   string
-	Online  bool
-	Muted   bool
+	Draft    string
+	Online   bool
+	Presence domain.Presence
+	Muted    bool
 	Typing  domain.TypingAction
 	// UnreadChanged reports that this change moved a chat's unread or mention
 	// count, so views derived from unread (the folder bar) need recomputing.

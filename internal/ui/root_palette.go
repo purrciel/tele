@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"fmt"
+
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/sorokin-vladimir/tele/internal/domain"
@@ -100,7 +102,18 @@ func (m RootModel) paletteCommands() []paletteCommand {
 	}
 
 	// Global actions, always available.
-	global("search.chats", "Search chats", "Search", "find open dialog chats найти поиск чат диалог", keys.ContextGlobal, keys.ActionChatSearch)
+	chatSearchHint := m.keyHint(keys.ContextGlobal, keys.ActionChatSearch)
+	if m.focus == FocusChat && m.keyMap.Resolve(keys.ContextGlobal, "alt+/") == keys.ActionChatSearch {
+		chatSearchHint = components.DisplayKey("alt+/")
+	}
+	globals = append(globals, paletteCommand{
+		id:       "search.chats",
+		title:    "Search chats",
+		category: "Search",
+		hint:     chatSearchHint,
+		keywords: "find open dialog chats найти поиск чат диалог",
+		run:      m.runGlobalAction(keys.ActionChatSearch),
+	})
 	if m.currentChatID != 0 {
 		global("search.messages.chat", "Search messages in this chat", "Search",
 			"find message history current chat найти поиск сообщения история чат", keys.ContextChat, keys.ActionMessageSearch)
@@ -109,6 +122,29 @@ func (m RootModel) paletteCommands() []paletteCommand {
 		"find message history everywhere global найти поиск сообщения везде все чаты", keys.ContextGlobal, keys.ActionMessageSearchAll)
 	if m.folderBar != nil && m.folderBar.HasFolders() {
 		global("focus.folders", "Focus folders", "View", "pane sidebar filters папки фокус", keys.ContextGlobal, keys.ActionFocusFolders)
+		for i, f := range m.folderBar.Folders() {
+			folder := f
+			hint := ""
+			if act := folderSlotAction(i); act != keys.ActionNone {
+				hint = m.keyHint(keys.ContextGlobal, act)
+			}
+			keywords := "folder switch filter папка открыть перейти " + folder.Title
+			if folder.ID == 0 {
+				keywords += " all chats все чаты"
+			} else if folder.ID == domainArchiveFolderID {
+				keywords += " archive архив"
+			}
+			globals = append(globals, paletteCommand{
+				id:       fmt.Sprintf("folder.open.%d", folder.ID),
+				title:    "Folder: " + folder.Title,
+				category: "Folders",
+				hint:     hint,
+				keywords: keywords,
+				run: func(cur RootModel) (RootModel, tea.Cmd) {
+					return cur.switchToFolderID(folder.ID)
+				},
+			})
+		}
 	}
 	global("focus.chatlist", "Focus chat list", "View", "pane chats sidebar чаты список фокус", keys.ContextGlobal, keys.ActionFocusChatList)
 	global("focus.chat", "Focus chat", "View", "pane messages conversation чат сообщения фокус", keys.ContextGlobal, keys.ActionFocusChat)
@@ -349,6 +385,19 @@ func (m RootModel) paletteCommands() []paletteCommand {
 						keywords: "clipboard text copy копировать текст буфер",
 						run: func(cur RootModel) (RootModel, tea.Cmd) {
 							return cur, copyToClipboardCmd(text)
+						},
+					})
+				}
+				if _, video := m.chat.SelectedMessageVideo(); video || m.chat.SelectedMessagePhotoID() != 0 {
+					add(paletteCommand{
+						id: "msg.external", title: "Open in system viewer", category: "Message",
+						hint:     m.keyHint(keys.ContextChat, keys.ActionOpenExternal),
+						keywords: "external photo video открыть фото видео системный просмотрщик плеер",
+						run: func(cur RootModel) (RootModel, tea.Cmd) {
+							if id := cur.chat.SelectedMessagePhotoID(); id != 0 {
+								return cur.openPhotoExternal(id)
+							}
+							return cur.startDocumentOpen(cur.chat.SelectedMessageID(), cur.selectedDownloadLabel())
 						},
 					})
 				}

@@ -447,13 +447,13 @@ func TestVisual_AnAlbumIsCopiedAsOneItem(t *testing.T) {
 
 func TestVisual_StatusBarShowsVisualUntilItEnds(t *testing.T) {
 	m, _ := visualRoot(t, visualMessages(3)...)
-	assert.Contains(t, m.View().Content, "NAV")
+	assert.Contains(t, m.View().Content, "CHAT")
 
 	m = pressKeys(m, "V")
 	assert.Contains(t, m.View().Content, "SELECT")
 
 	m = leaveWithEsc(m)
-	assert.Contains(t, m.View().Content, "NAV")
+	assert.Contains(t, m.View().Content, "CHAT")
 }
 
 func hintLine(hints ...string) string {

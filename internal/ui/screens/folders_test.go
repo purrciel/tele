@@ -89,13 +89,13 @@ func TestFolders_NotFocused_IgnoresKeys(t *testing.T) {
 }
 
 func TestFolders_ExactFitNameHasSpaceBeforeBadge(t *testing.T) {
-	// "Russia news" = 11 visual cols; prefix "  " = 2; badge "[3]" = 3; separator = 1
-	// exact fit: width = 11+2+3+1 = 17 → nameWidth = 17-2-3-1 = 11 = exact fit, no padRight padding
+	// "Russia news" = 11 visual cols; prefix "  2 " = 4; badge "[3]" = 3; separator = 1
+	// exact fit: width = 11+4+3+1 = 19 → nameWidth = 19-4-3-1 = 11 = exact fit, no padRight padding
 	// space must come from the explicit separator, not from padRight
 	f := domain.FolderFilter{ID: 1, Title: "Russia news"}
 	m := screens.NewFoldersModel()
 	m.SetFolders([]domain.FolderFilter{f})
-	m.SetSize(17, 10)
+	m.SetSize(19, 10)
 	m.SetUnreadCounts(map[int]int{1: 3})
 	view := m.View()
 	assert.Contains(t, view, "Russia news [3]", "non-truncated name must have space before badge")
@@ -176,4 +176,109 @@ func TestFoldersModel_ScrollInfo(t *testing.T) {
 	assert.Equal(t, 10, info.Visible)
 	assert.Equal(t, 0, info.Offset)
 	assert.LessOrEqual(t, info.Total, info.Visible) // fits => no thumb
+}
+
+func TestFolders_ShowsNumbersNextToFirstNineEntries(t *testing.T) {
+	var many []domain.FolderFilter
+	for i := 1; i <= 10; i++ {
+		many = append(many, domain.FolderFilter{ID: i, Title: "F" + string(rune('A'+i-1))})
+	}
+	m := screens.NewFoldersModel()
+	m.SetFolders(many)
+	m.SetSize(16, 20)
+	lines := strings.Split(m.View(), "\n")
+	require.Len(t, lines, 11)
+	assert.Contains(t, lines[0], "▶ 1 All Chats")
+	assert.Contains(t, lines[1], "  2 FA")
+	assert.Contains(t, lines[8], "  9 FH")
+	assert.NotContains(t, lines[9], "10")
+	assert.Contains(t, lines[9], "    FI")
+}
+
+func TestFolders_LongListScrollsWithHomeEndPgUpPgDn(t *testing.T) {
+	var many []domain.FolderFilter
+	for i := 1; i <= 14; i++ {
+		many = append(many, domain.FolderFilter{ID: i, Title: "Folder " + string(rune('A'+i-1))})
+	}
+	m := screens.NewFoldersModel()
+	m.SetFolders(many) // 15 items total: All Chats + 14 folders
+	m.SetSize(16, 5)
+	m.SetFocused(true)
+
+	// Initially clipped to first 5 entries.
+	lines := strings.Split(m.View(), "\n")
+	require.Len(t, lines, 5)
+	assert.Contains(t, lines[0], "All Chats")
+	assert.Contains(t, lines[4], "Folder D")
+	assert.Equal(t, 0, m.ScrollInfo().Offset)
+
+	// Move down past viewport height: scrolls down so cursor stays visible.
+	for range 6 {
+		p, _ := m.Update(keys.ActionMsg{Action: keys.ActionDown})
+		m = p.(*screens.FoldersModel)
+	}
+	assert.Equal(t, 6, m.Cursor())
+	assert.Equal(t, 2, m.ScrollInfo().Offset)
+	lines = strings.Split(m.View(), "\n")
+	require.Len(t, lines, 5)
+	assert.Contains(t, lines[0], "Folder B")
+	assert.Contains(t, lines[4], "Folder F")
+
+	// End jumps to the bottom entry and scrolls to the last window.
+	p, _ := m.Update(keys.ActionMsg{Action: keys.ActionGoBottom})
+	m = p.(*screens.FoldersModel)
+	assert.Equal(t, 14, m.Cursor())
+	assert.Equal(t, 10, m.ScrollInfo().Offset)
+	assert.Contains(t, m.View(), "Folder N")
+	assert.NotContains(t, m.View(), "All Chats")
+
+	// PgUp moves upward by a page step and scrolls with it.
+	p, _ = m.Update(keys.ActionMsg{Action: keys.ActionScrollHalfUp})
+	m = p.(*screens.FoldersModel)
+	assert.Less(t, m.Cursor(), 14)
+
+	// PgDn moves back down.
+	before := m.Cursor()
+	p, _ = m.Update(keys.ActionMsg{Action: keys.ActionScrollHalfDown})
+	m = p.(*screens.FoldersModel)
+	assert.Greater(t, m.Cursor(), before)
+
+	// Home returns to All Chats at offset 0.
+	p, _ = m.Update(keys.ActionMsg{Action: keys.ActionGoTop})
+	m = p.(*screens.FoldersModel)
+	assert.Equal(t, 0, m.Cursor())
+	assert.Equal(t, 0, m.ScrollInfo().Offset)
+	assert.Contains(t, m.View(), "All Chats")
+}
+
+func TestFolders_SelectIndexAndStepActive(t *testing.T) {
+	m := screens.NewFoldersModel()
+	m.SetFolders(testFolders)
+	m.SetSize(16, 2)
+
+	// Step right from All Chats -> Work -> Personal, then clamp.
+	f, ok := m.StepActive(1)
+	require.True(t, ok)
+	require.NotNil(t, f)
+	assert.Equal(t, 1, f.ID)
+	assert.Equal(t, 1, m.ActiveIndex())
+
+	f, ok = m.StepActive(1)
+	require.True(t, ok)
+	require.NotNil(t, f)
+	assert.Equal(t, 2, f.ID)
+	assert.Equal(t, 1, m.ScrollInfo().Offset, "activating off-screen folder scrolls it into view")
+
+	_, ok = m.StepActive(1)
+	assert.False(t, ok, "stepping past last folder is a no-op")
+
+	// Direct jump to index 0 selects All Chats (nil filter).
+	f, ok = m.SelectIndex(0)
+	require.True(t, ok)
+	assert.Nil(t, f)
+	assert.Equal(t, 0, m.ActiveIndex())
+	assert.Equal(t, 0, m.ScrollInfo().Offset)
+
+	_, ok = m.SelectIndex(8)
+	assert.False(t, ok, "out-of-range index returns false")
 }

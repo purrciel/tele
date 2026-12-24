@@ -29,6 +29,7 @@ type FoldersModel struct {
 	showArchive  bool
 	cursor       int
 	activeIdx    int
+	offset       int
 	width        int
 	height       int
 	focused      bool
@@ -73,6 +74,7 @@ func (m *FoldersModel) rebuild() {
 
 	m.cursor = m.indexOfID(cursorID)
 	m.activeIdx = m.indexOfID(activeID)
+	m.ensureCursorVisible()
 }
 
 func (m *FoldersModel) idAt(idx int) int {
@@ -91,20 +93,99 @@ func (m *FoldersModel) indexOfID(id int) int {
 	return 0 // fall back to All Chats
 }
 
-func (m *FoldersModel) SetFocused(focused bool)            { m.focused = focused }
-func (m *FoldersModel) Focused() bool                      { return m.focused }
-func (m *FoldersModel) SetSize(width, height int)          { m.width = width; m.height = height }
+func (m *FoldersModel) SetFocused(focused bool) { m.focused = focused }
+func (m *FoldersModel) Focused() bool           { return m.focused }
+func (m *FoldersModel) SetSize(width, height int) {
+	m.width = width
+	m.height = height
+	m.ensureCursorVisible()
+}
 func (m *FoldersModel) SetUnreadCounts(counts map[int]int) { m.unreadCounts = counts }
 func (m *FoldersModel) Cursor() int                        { return m.cursor }
+func (m *FoldersModel) ActiveIndex() int                   { return m.activeIdx }
 
-// ScrollInfo reports the folders pane scroll position. The folders view does
-// not currently clip/scroll, so Offset is always 0; the indicator is shown only
-// if the list overflows the pane height (rare).
+// clampedOffset returns the scroll offset keeping cursor inside the visible
+// viewport and within [0, max(0, len(folders)-height)].
+func (m *FoldersModel) clampedOffset() int {
+	if m.height <= 0 || len(m.folders) <= m.height {
+		return 0
+	}
+	off := m.offset
+	if m.cursor < off {
+		off = m.cursor
+	}
+	if m.cursor >= off+m.height {
+		off = m.cursor - m.height + 1
+	}
+	maxOff := len(m.folders) - m.height
+	if off > maxOff {
+		off = maxOff
+	}
+	if off < 0 {
+		off = 0
+	}
+	return off
+}
+
+func (m *FoldersModel) ensureCursorVisible() {
+	m.offset = m.clampedOffset()
+}
+
+func (m *FoldersModel) halfStep() int {
+	step := m.height * 2 / 3
+	if step < 1 {
+		step = 1
+	}
+	return step
+}
+
+// ScrollInfo reports the folders pane scroll position for the scrollbar.
 func (m *FoldersModel) ScrollInfo() components.ScrollInfo {
-	return components.ScrollInfo{Total: len(m.folders), Visible: m.height, Offset: 0}
+	return components.ScrollInfo{Total: len(m.folders), Visible: m.height, Offset: m.clampedOffset()}
 }
 func (m *FoldersModel) Folders() []domain.FolderFilter { return m.folders }
 func (m *FoldersModel) Context() keys.Context          { return keys.ContextFolders }
+
+// SelectIndex activates the folder at 0-based screen index idx (0 = All Chats),
+// moves the cursor there, and returns its filter (nil for All Chats).
+func (m *FoldersModel) SelectIndex(idx int) (*domain.FolderFilter, bool) {
+	if idx < 0 || idx >= len(m.folders) {
+		return nil, false
+	}
+	m.activeIdx = idx
+	m.cursor = idx
+	m.ensureCursorVisible()
+	return m.SelectedFilter(), true
+}
+
+// SelectByID activates the folder with the given filter ID (0 = All Chats).
+func (m *FoldersModel) SelectByID(id int) (*domain.FolderFilter, bool) {
+	for i, f := range m.folders {
+		if f.ID == id {
+			return m.SelectIndex(i)
+		}
+	}
+	return nil, false
+}
+
+// StepActive moves the active folder by delta (-1 for previous, +1 for next),
+// clamped to the ends of the list. Returns ok=false when already at the edge.
+func (m *FoldersModel) StepActive(delta int) (*domain.FolderFilter, bool) {
+	if len(m.folders) <= 1 || delta == 0 {
+		return nil, false
+	}
+	next := m.activeIdx + delta
+	if next < 0 {
+		next = 0
+	}
+	if next >= len(m.folders) {
+		next = len(m.folders) - 1
+	}
+	if next == m.activeIdx {
+		return nil, false
+	}
+	return m.SelectIndex(next)
+}
 
 // SelectedFilter returns the currently active filter. Nil means All Chats.
 func (m *FoldersModel) SelectedFilter() *domain.FolderFilter {
@@ -133,13 +214,38 @@ func (m FoldersModel) Update(msg tea.Msg) (layout.Pane, tea.Cmd) {
 	case keys.ActionDown:
 		if m.cursor < len(m.folders)-1 {
 			m.cursor++
+			m.ensureCursorVisible()
 		}
 	case keys.ActionUp:
 		if m.cursor > 0 {
 			m.cursor--
+			m.ensureCursorVisible()
 		}
+	case keys.ActionGoTop:
+		m.cursor = 0
+		m.ensureCursorVisible()
+	case keys.ActionGoBottom:
+		if len(m.folders) > 0 {
+			m.cursor = len(m.folders) - 1
+			m.ensureCursorVisible()
+		}
+	case keys.ActionScrollHalfDown:
+		if len(m.folders) > 0 {
+			m.cursor += m.halfStep()
+			if m.cursor >= len(m.folders) {
+				m.cursor = len(m.folders) - 1
+			}
+			m.ensureCursorVisible()
+		}
+	case keys.ActionScrollHalfUp:
+		m.cursor -= m.halfStep()
+		if m.cursor < 0 {
+			m.cursor = 0
+		}
+		m.ensureCursorVisible()
 	case keys.ActionConfirm:
 		m.activeIdx = m.cursor
+		m.ensureCursorVisible()
 		var f *domain.FolderFilter
 		if m.activeIdx > 0 {
 			ff := m.folders[m.activeIdx]
@@ -151,9 +257,15 @@ func (m FoldersModel) Update(msg tea.Msg) (layout.Pane, tea.Cmd) {
 }
 
 func (m FoldersModel) View() string {
+	start := m.clampedOffset()
+	end := len(m.folders)
+	if m.height > 0 && start+m.height < end {
+		end = start + m.height
+	}
 	var lines []string
-	for i, f := range m.folders {
-		label := m.formatEntry(f, i == m.activeIdx)
+	for i := start; i < end; i++ {
+		f := m.folders[i]
+		label := m.formatEntry(i, f, i == m.activeIdx)
 		// formatEntry returns plain text, so the whole label can be styled at
 		// once: there is no inner run whose reset would cut the colour short.
 		style := theme.S().Body
@@ -167,7 +279,7 @@ func (m FoldersModel) View() string {
 	return joinLines(lines)
 }
 
-func (m FoldersModel) formatEntry(f domain.FolderFilter, active bool) string {
+func (m FoldersModel) formatEntry(idx int, f domain.FolderFilter, active bool) string {
 	badge := ""
 	if f.ID != 0 {
 		if n, ok := m.unreadCounts[f.ID]; ok && n > 0 {
@@ -181,6 +293,11 @@ func (m FoldersModel) formatEntry(f domain.FolderFilter, active bool) string {
 	prefix := "  "
 	if active {
 		prefix = "▶ "
+	}
+	if idx >= 0 && idx < 9 {
+		prefix += fmt.Sprintf("%d ", idx+1)
+	} else {
+		prefix += "  "
 	}
 	nameWidth := m.width - lipgloss.Width(prefix) - lipgloss.Width(badge)
 	if badge != "" {

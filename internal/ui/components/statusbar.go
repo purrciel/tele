@@ -113,6 +113,14 @@ func (sb *StatusBar) TickDownloadSpinner() {
 func (sb *StatusBar) View() string {
 	modeStyle := theme.S().ModeNormal
 	label := "NAV"
+	switch sb.activePane {
+	case "chatlist":
+		label = "CHATS"
+	case "chat":
+		label = "CHAT"
+	case "folders":
+		label = "FOLDERS"
+	}
 	switch sb.mode {
 	case keys.ModeInsert:
 		modeStyle = theme.S().ModeInsert
@@ -280,16 +288,19 @@ func (sb *StatusBar) profile() []footerItem {
 		}
 	case sb.activePane == "chat":
 		items := []footerItem{
-			{kind: fiNav, ctx: keys.ContextChat, down: keys.ActionCursorDown, up: keys.ActionCursorUp},
-			{kind: fiNav, ctx: keys.ContextChat, down: keys.ActionScrollHalfDown, up: keys.ActionScrollHalfUp, labelOverride: "scroll"},
+			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionCommandPalette, keyFirst: true},
 			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionConfirm},
-			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionAttach},
-			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionOpenInViewer},
+			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionReply, keyFirst: true},
+			{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionOpenExternal, keyFirst: true, labelOverride: "viewer"},
 		}
-		// Copy is useful but not essential; on a narrow bar dropping it keeps
-		// help and quit visible instead of truncating them away.
-		if sb.width >= 90 {
-			items = append(items, footerItem{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionCopyMessage})
+		if sb.width >= 115 {
+			items = append(items,
+				footerItem{kind: fiNav, ctx: keys.ContextChat, down: keys.ActionCursorDown, up: keys.ActionCursorUp},
+				footerItem{kind: fiNav, ctx: keys.ContextChat, down: keys.ActionScrollHalfDown, up: keys.ActionScrollHalfUp, labelOverride: "scroll"},
+				footerItem{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionAttach})
+		}
+		if sb.width >= 140 {
+			items = append(items, footerItem{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionOpenInViewer}, footerItem{kind: fiSingle, ctx: keys.ContextChat, action: keys.ActionCopyMessage})
 		}
 		if sb.chatListHidden {
 			items = append(items, footerItem{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionToggleChatList, labelOverride: "show"})
@@ -300,9 +311,10 @@ func (sb *StatusBar) profile() []footerItem {
 		)
 	case sb.activePane == "chatlist":
 		return []footerItem{
+			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionCommandPalette, keyFirst: true},
 			{kind: fiNav, ctx: keys.ContextChatList, down: keys.ActionDown, up: keys.ActionUp},
 			{kind: fiSingle, ctx: keys.ContextChatList, action: keys.ActionConfirm},
-			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionFocusNext},
+			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionFocusNext, keyFirst: true, labelOverride: "messages"},
 			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionChatSearch},
 			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionToggleChatList, labelOverride: "hide"},
 			{kind: fiSingle, ctx: keys.ContextGlobal, action: keys.ActionShowHelp},
@@ -334,6 +346,9 @@ func (sb *StatusBar) renderFooterItem(it footerItem, accent lipgloss.Style) stri
 			}
 		}
 		key := sb.keyMap.KeyFor(it.ctx, it.action)
+		if it.action == keys.ActionOpenExternal && key == "O" {
+			key = "Shift+O"
+		}
 		if it.keyFirst {
 			return hintKeyFirst(key, desc, accent)
 		}
@@ -462,6 +477,9 @@ func navLayout(downKey, upKey, desc string) (string, []span) {
 
 // DisplayKey gives named keys the label they carry on a keyboard.
 func DisplayKey(k string) string {
+	if strings.HasPrefix(k, "alt+") {
+		return "alt+" + DisplayKey(k[len("alt+"):])
+	}
 	switch k {
 	case "down":
 		return "↓"

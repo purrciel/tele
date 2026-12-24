@@ -31,6 +31,11 @@ type rowList[R any] struct {
 	highlightID   int64
 	highlightStep int
 
+	// resetCursorPending is set when the list switches to a new dataset (e.g.
+	// another folder): the next SetWindow starts at row 0 rather than chasing
+	// the previously selected chat into the middle of the new list.
+	resetCursorPending bool
+
 	// idOf names a row.
 	idOf func(R) int64
 }
@@ -46,9 +51,12 @@ type rowList[R any] struct {
 // no longer inside.
 func (m *rowList[R]) SetWindow(offset, total int, rows []R) {
 	cursorID := int64(0)
-	if r, ok := m.rowAt(m.cursor); ok {
-		cursorID = m.idOf(r)
+	if !m.resetCursorPending {
+		if r, ok := m.rowAt(m.cursor); ok {
+			cursorID = m.idOf(r)
+		}
 	}
+	m.resetCursorPending = false
 
 	m.rows = rows
 	m.offset = offset
@@ -63,6 +71,13 @@ func (m *rowList[R]) SetWindow(offset, total int, rows []R) {
 		}
 	}
 	m.clampCursor()
+}
+
+// ResetPosition moves the cursor back to the top of the list and marks the
+// next SetWindow not to follow the previous row's ID.
+func (m *rowList[R]) ResetPosition() {
+	m.cursor = 0
+	m.resetCursorPending = true
 }
 
 // SetRow replaces one row in place, from a Row delta. The row is found by id: a
@@ -246,6 +261,17 @@ func (m *rowList[R]) SetCursor(i int) {
 		return
 	}
 	m.cursor = i
+	m.clampCursor()
+}
+
+// MoveBy moves the selection cursor by delta rows (positive = down, negative =
+// up), clamped to [0, total-1]. It only moves the cursor and does not open or
+// mark any row read.
+func (m *rowList[R]) MoveBy(delta int) {
+	if m.total == 0 || delta == 0 {
+		return
+	}
+	m.cursor += delta
 	m.clampCursor()
 }
 

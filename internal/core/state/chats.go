@@ -41,6 +41,17 @@ func (s *State) ApplyPresence(userID int64, online bool) (Change, bool) {
 	return c, true
 }
 
+// ApplyUserPresence records a contact's full presence (online or last seen).
+// Reports false when nothing changed.
+func (s *State) ApplyUserPresence(userID int64, presence domain.Presence) (Change, bool) {
+	if !s.st.UpdateChatPresence(userID, presence) {
+		return Change{}, false
+	}
+	c := Change{Kind: ChangePresence, ChatID: userID, Online: presence.IsOnline(), Presence: presence}
+	s.commit(c)
+	return c, true
+}
+
 // ApplyMute records a mute toggled on another device. Reports false for an
 // unknown chat or an unchanged flag.
 func (s *State) ApplyMute(chatID int64, muted bool) (Change, bool) {

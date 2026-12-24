@@ -268,6 +268,30 @@ func (s *SQLiteStore) UpdateChatOnline(userID int64, online bool) bool {
 		return false
 	}
 	chat.Online = online
+	if online {
+		chat.Presence = domain.Presence{Kind: domain.PresenceOnline}
+	} else if chat.Presence.Kind == domain.PresenceOnline {
+		chat.Presence = domain.Presence{}
+	}
+	s.chats[userID] = chat
+	return true
+}
+
+// UpdateChatPresence updates a user's presence (online / last seen) in memory
+// only. Like UpdateChatOnline, it is ephemeral and never persisted.
+func (s *SQLiteStore) UpdateChatPresence(userID int64, presence domain.Presence) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	chat, ok := s.chats[userID]
+	if !ok || chat.IsBot {
+		return false
+	}
+	online := presence.IsOnline()
+	if chat.Online == online && chat.Presence.Equal(presence) {
+		return false
+	}
+	chat.Online = online
+	chat.Presence = presence
 	s.chats[userID] = chat
 	return true
 }

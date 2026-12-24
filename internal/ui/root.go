@@ -47,6 +47,9 @@ type RootModel struct {
 	ctx    context.Context
 	screen Screen
 	focus  Focus
+	// listCount holds the pending Neovim-style numeric count prefix typed in
+	// FocusChatList (e.g. "3" before "j"/"k"/"↓"/"↑").
+	listCount int
 	// chatListHidden is the full-width chat layout: z hides the chat list
 	// and folders sidebar so the open chat uses the whole window.
 	chatListHidden bool

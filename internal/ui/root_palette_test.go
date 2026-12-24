@@ -147,3 +147,56 @@ func TestRoot_PaletteRunsGlobalCommands(t *testing.T) {
 	assert.False(t, m.PaletteOpen())
 	assert.NotNil(t, m.help, "keyboard shortcuts command opens help")
 }
+
+func TestRoot_PaletteSwitchesFolderByName(t *testing.T) {
+	m := paletteRootWithOwnMessage(t)
+	var folders []domain.FolderFilter
+	for i := 1; i <= 10; i++ {
+		folders = append(folders, domain.FolderFilter{ID: i, Title: "Project"})
+	}
+	folders[0].Title = "Work"
+	folders[9].Title = "Overflow"
+	m.folderBar.SetFolders(folders)
+	m.chatList.SetWindow(0, 5, []project.ChatRow{
+		{ID: 1, Title: "A"}, {ID: 2, Title: "B"}, {ID: 3, Title: "C"}, {ID: 4, Title: "D"}, {ID: 5, Title: "E"},
+	})
+	m.chatList.SetCursor(4)
+
+	// Switch to Work by name (also resets chatlist cursor to top).
+	next, _ := m.Update(tea.KeyPressMsg{Code: 'p', Mod: tea.ModCtrl})
+	m = next.(RootModel)
+	m = typePaletteKey(t, m, "Work")
+	require.NotEmpty(t, m.Palette().Results())
+	assert.Equal(t, "folder.open.1", m.Palette().Results()[0].ID)
+	assert.Equal(t, "alt+2", m.Palette().Results()[0].Hint)
+
+	next, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	m = next.(RootModel)
+	assert.Equal(t, 1, m.activeFolder)
+	assert.Equal(t, FocusChatList, m.focus)
+	assert.Equal(t, 0, m.chatList.Cursor(), "switching folder starts list from top")
+
+	// Switch to 10th folder (beyond Alt+1..9) by name.
+	next, _ = m.Update(tea.KeyPressMsg{Code: 'p', Mod: tea.ModCtrl})
+	m = next.(RootModel)
+	m = typePaletteKey(t, m, "Overflow")
+	require.NotEmpty(t, m.Palette().Results())
+	assert.Equal(t, "folder.open.10", m.Palette().Results()[0].ID)
+	assert.Empty(t, m.Palette().Results()[0].Hint)
+
+	next, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	m = next.(RootModel)
+	assert.Equal(t, 10, m.activeFolder)
+
+	// Switch back to All Chats via Russian keyword.
+	next, _ = m.Update(tea.KeyPressMsg{Code: 'p', Mod: tea.ModCtrl})
+	m = next.(RootModel)
+	m = typePaletteKey(t, m, "папка все чаты")
+	require.NotEmpty(t, m.Palette().Results())
+	assert.Equal(t, "folder.open.0", m.Palette().Results()[0].ID)
+	assert.Equal(t, "alt+1", m.Palette().Results()[0].Hint)
+
+	next, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	m = next.(RootModel)
+	assert.Equal(t, 0, m.activeFolder)
+}

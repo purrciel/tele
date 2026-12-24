@@ -58,3 +58,18 @@ func TestRoot_EscClosingChatRevealsHiddenChatList(t *testing.T) {
 	assert.False(t, m.ChatListHidden(), "closing the open chat brings the list back")
 	assert.Equal(t, ui.FocusChatList, m.CurrentFocus())
 }
+
+func TestRoot_TabPreservesComposerDraft(t *testing.T) {
+	m, _ := newRootWithOpenChat(t)
+	m = m.WithFocus(ui.FocusChat)
+	next, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	m = next.(ui.RootModel)
+	assert.True(t, m.Chat().ComposerFocused())
+	m.Chat().SetComposerValue("черновик")
+	for _, want := range []ui.Focus{ui.FocusChatList, ui.FocusChat} {
+		next, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+		m = next.(ui.RootModel)
+		assert.Equal(t, want, m.CurrentFocus())
+		assert.Equal(t, "черновик", m.Chat().ComposerValue())
+	}
+}

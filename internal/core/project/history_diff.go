@@ -88,6 +88,7 @@ func DiffHistory(prev, next HistoryContents) []HistoryDelta {
 func headerChanged(prev, next HistoryContents) bool {
 	return prev.Title != next.Title || prev.TopicTitle != next.TopicTitle || prev.IsUser != next.IsUser ||
 		prev.IsGroup != next.IsGroup || prev.Online != next.Online ||
+		!prev.Presence.Equal(next.Presence) ||
 		prev.UnreadReactions != next.UnreadReactions ||
 		prev.UnreadMentions != next.UnreadMentions ||
 		prev.AtTail != next.AtTail || prev.AtBeginning != next.AtBeginning ||

@@ -4,10 +4,87 @@
 package domain
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
 )
+
+// PresenceKind classifies a Telegram user's online / last-seen state.
+type PresenceKind int
+
+const (
+	PresenceUnknown   PresenceKind = iota // not known, bot, Saved Messages, or non-user chat
+	PresenceOnline                        // currently online
+	PresenceOffline                       // offline with an exact LastSeen timestamp
+	PresenceRecently                      // last seen recently
+	PresenceLastWeek                      // last seen within a week
+	PresenceLastMonth                     // last seen within a month
+	PresenceLongAgo                       // last seen a long time ago (UserStatusEmpty)
+)
+
+// Presence holds a user's online / last-seen state as reported by Telegram.
+type Presence struct {
+	Kind     PresenceKind
+	LastSeen time.Time
+}
+
+func (p Presence) IsOnline() bool { return p.Kind == PresenceOnline }
+
+func (p Presence) Equal(other Presence) bool {
+	return p.Kind == other.Kind && p.LastSeen.Equal(other.LastSeen)
+}
+
+// Format returns a human-readable presence string relative to now, or "" when
+// unknown.
+func (p Presence) Format(now time.Time) string {
+	switch p.Kind {
+	case PresenceOnline:
+		return "online"
+	case PresenceRecently:
+		return "last seen recently"
+	case PresenceLastWeek:
+		return "last seen within a week"
+	case PresenceLastMonth:
+		return "last seen within a month"
+	case PresenceLongAgo:
+		return "last seen a long time ago"
+	case PresenceOffline:
+		if p.LastSeen.IsZero() {
+			return ""
+		}
+		return formatLastSeen(p.LastSeen, now)
+	default:
+		return ""
+	}
+}
+
+func formatLastSeen(seen, now time.Time) string {
+	loc := now.Location()
+	if loc == nil {
+		loc = time.Local
+	}
+	nowLoc := now.In(loc)
+	seenLoc := seen.In(loc)
+	d := nowLoc.Sub(seenLoc)
+	if d < time.Minute {
+		return "last seen just now"
+	}
+	if d < time.Hour {
+		return fmt.Sprintf("last seen %dm ago", int(d/time.Minute))
+	}
+	if seenLoc.Year() == nowLoc.Year() && seenLoc.YearDay() == nowLoc.YearDay() {
+		return fmt.Sprintf("last seen today at %s", seenLoc.Format("15:04"))
+	}
+	yesterday := nowLoc.AddDate(0, 0, -1)
+	if seenLoc.Year() == yesterday.Year() && seenLoc.YearDay() == yesterday.YearDay() {
+		return fmt.Sprintf("last seen yesterday at %s", seenLoc.Format("15:04"))
+	}
+	if seenLoc.Year() == nowLoc.Year() {
+		return fmt.Sprintf("last seen %s", seenLoc.Format("Jan 2"))
+	}
+	return fmt.Sprintf("last seen %s", seenLoc.Format("Jan 2, 2006"))
+}
 
 type PeerType int
 
@@ -79,10 +156,10 @@ type User struct {
 	// Phone is set only when Telegram's privacy settings return one, which is
 	// mostly for mutual contacts. Empty otherwise.
 	Phone string
-	// Online is the coarse presence flag the dialog list already carries. It is
-	// a boolean because that is all the client reads today; the full range of
-	// last-seen states is #127.
+	// Online is the coarse presence flag; Presence carries the full last-seen
+	// status reported by Telegram.
 	Online          bool
+	Presence        Presence
 	IsBot           bool
 	IsContact       bool
 	IsMutualContact bool
@@ -214,6 +291,7 @@ type Chat struct {
 	IsBot        bool
 	IsMuted      bool
 	Online       bool
+	Presence     Presence
 	// UnreadMark is the Telegram dialog `unread_mark` flag: a manual
 	// "mark as unread" that is independent of UnreadCount.
 	UnreadMark bool

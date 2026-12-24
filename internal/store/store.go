@@ -116,6 +116,7 @@ type Store interface {
 	UpdateChatReadMaxID(chatID int64, maxID int) bool
 	UpdateChatOutboxReadMaxID(chatID int64, maxID int)
 	UpdateChatOnline(userID int64, online bool) bool
+	UpdateChatPresence(userID int64, presence domain.Presence) bool
 	SetChatMuted(chatID int64, muted bool)
 	// SetChatDraft updates the synced message draft for a chat (#62). The draft
 	// is held in memory only; it is reloaded from the server on restart.

@@ -50,6 +50,11 @@ var helpSectionSpecs = []helpSectionSpec{
 var actionDisplayOrder = []keys.Action{
 	keys.ActionFocusFolders, keys.ActionFocusChatList, keys.ActionFocusChat,
 	keys.ActionFocusPrev, keys.ActionFocusNext,
+	keys.ActionFolderPrev, keys.ActionFolderNext,
+	keys.ActionFolder1, keys.ActionFolder2, keys.ActionFolder3,
+	keys.ActionFolder4, keys.ActionFolder5, keys.ActionFolder6,
+	keys.ActionFolder7, keys.ActionFolder8, keys.ActionFolder9,
+	keys.ActionChatPrev, keys.ActionChatNext,
 	keys.ActionUp, keys.ActionDown, keys.ActionCursorUp, keys.ActionCursorDown,
 	keys.ActionGoTop, keys.ActionGoBottom, keys.ActionScrollHalfUp, keys.ActionScrollHalfDown,
 	keys.ActionInsert, keys.ActionNormal, keys.ActionConfirm,
@@ -122,6 +127,27 @@ func helpSections(km keys.KeyMap) []helpSection {
 			}
 		}
 
+		// Collapse the default alt+1..alt+9 folder slots into a single row so
+		// Global stays readable; custom per-slot bindings still render on their own.
+		folderSlots := []keys.Action{
+			keys.ActionFolder1, keys.ActionFolder2, keys.ActionFolder3,
+			keys.ActionFolder4, keys.ActionFolder5, keys.ActionFolder6,
+			keys.ActionFolder7, keys.ActionFolder8, keys.ActionFolder9,
+		}
+		collapseFolders := true
+		for i, a := range folderSlots {
+			ctx, ok := seen[a]
+			if !ok || km.KeyFor(ctx, a) != fmt.Sprintf("alt+%d", i+1) {
+				collapseFolders = false
+				break
+			}
+		}
+		if collapseFolders {
+			for _, a := range folderSlots[1:] {
+				suppressed[a] = true
+			}
+		}
+
 		var acts []keys.Action
 		for _, a := range order {
 			if suppressed[a] {
@@ -136,6 +162,10 @@ func helpSections(km keys.KeyMap) []helpSection {
 		var rows []helpRow
 		for _, a := range acts {
 			ctx := seen[a]
+			if collapseFolders && a == keys.ActionFolder1 {
+				rows = append(rows, helpRow{Key: "alt+1…9", Desc: "open folder by number (1 = All Chats)"})
+				continue
+			}
 			key := km.KeyFor(ctx, a)
 			if key == "" {
 				continue

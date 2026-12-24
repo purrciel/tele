@@ -46,6 +46,26 @@ func (m RootModel) globalAction(action keys.Action) (tea.Model, tea.Cmd, bool) {
 			return next, tea.Batch(layoutCmd, cmd), true
 		}
 		return m, nil, true
+	case keys.ActionFolderPrev:
+		next, cmd := m.stepFolder(-1)
+		return next, cmd, true
+	case keys.ActionFolderNext:
+		next, cmd := m.stepFolder(1)
+		return next, cmd, true
+	case keys.ActionFolder1, keys.ActionFolder2, keys.ActionFolder3,
+		keys.ActionFolder4, keys.ActionFolder5, keys.ActionFolder6,
+		keys.ActionFolder7, keys.ActionFolder8, keys.ActionFolder9:
+		if idx, ok := folderActionIndex(action); ok {
+			next, cmd := m.switchToFolderIndex(idx)
+			return next, cmd, true
+		}
+		return m, nil, true
+	case keys.ActionChatPrev:
+		next, cmd := m.stepChat(-1)
+		return next, cmd, true
+	case keys.ActionChatNext:
+		next, cmd := m.stepChat(1)
+		return next, cmd, true
 	case keys.ActionQuit:
 		// The window holding the host takes the others with it, so with any
 		// attached it asks whatever confirm_quit says (#208).
@@ -234,6 +254,23 @@ func (m RootModel) handleMainKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m.openCommandPalette()
 	}
 
+	// Tab shuttles between the conversation and the list. Arrows still
+	// traverse folders. Completion and local overrides take priority.
+	if (keyStr == "tab" || keyStr == "shift+tab") && !m.matcher.Pending() && m.mentionPopup == nil && !m.matcher.ContextOwns(m.focusedContext(), keyStr) {
+		act := m.keyMap.Resolve(keys.ContextGlobal, keyStr)
+		if act == keys.ActionFocusNext || act == keys.ActionFocusPrev {
+			if m.chatListHidden {
+				return m.focusNext()
+			}
+			if m.focus == FocusChatList && m.currentChatID != 0 {
+				return m.focusPane(FocusChat)
+			}
+			if m.focus != FocusChatList {
+				return m.focusPane(FocusChatList)
+			}
+		}
+	}
+
 	// In insert mode, bypass global bindings and pass key directly to chat/composer
 	if m.focus == FocusChat && m.vimState.Mode == keys.ModeInsert {
 		// While the mention popup is open it owns navigation/selection keys.
@@ -277,6 +314,48 @@ func (m RootModel) handleMainKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.matcher.Reset()
 		m.endVisual()
 		return m, nil
+	}
+
+	// Neovim-style relative count prefix in the chat / topic list: e.g. 3j, 5k,
+	// 12↓, 2↑ moves the cursor by N rows without opening or marking read.
+	if m.focus == FocusChatList && !m.matcher.Pending() {
+		listTotal := m.chatList.Total()
+		if m.forum != nil {
+			listTotal = m.forum.Total()
+		}
+		if listTotal > 1 {
+			if len(keyStr) == 1 && keyStr[0] >= '1' && keyStr[0] <= '9' {
+				m.listCount = min(m.listCount*10+int(keyStr[0]-'0'), 9999)
+				return m, nil
+			}
+			if keyStr == "0" && m.listCount > 0 {
+				m.listCount = min(m.listCount*10, 9999)
+				return m, nil
+			}
+		}
+		if m.listCount > 0 {
+			if keyStr == "esc" {
+				m.listCount = 0
+				return m, nil
+			}
+			count := m.listCount
+			m.listCount = 0
+			act := m.keyMap.Resolve(keys.ContextChatList, keyStr)
+			if act == keys.ActionDown || act == keys.ActionUp {
+				delta := count
+				if act == keys.ActionUp {
+					delta = -count
+				}
+				if m.forum != nil {
+					m.forum.MoveBy(delta)
+					m.syncTopicListWindow()
+				} else {
+					m.chatList.MoveBy(delta)
+					m.syncChatListWindow()
+				}
+				return m, nil
+			}
+		}
 	}
 
 	// Global bindings take priority, unless the focused context explicitly binds

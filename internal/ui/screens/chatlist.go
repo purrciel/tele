@@ -107,12 +107,19 @@ func padRow(base lipgloss.Style, n int) string {
 // it inherits nothing: taking only the foreground from the token and the fill
 // from base is what keeps a selected row's highlight solid across them.
 func rowIndicators(c project.ChatRow, base lipgloss.Style) string {
+	badge := base.Bold(true).Background(theme.T().SurfaceSelected).Foreground(theme.T().TextOnSelected)
+	if c.Muted {
+		badge = base.Bold(true).Foreground(theme.T().TextMuted)
+	}
+	if base.GetBackground() == theme.T().SurfaceSelected {
+		badge = base.Bold(true).Reverse(true)
+	}
 	var unread string
 	switch {
 	case c.Unread > 0:
-		unread = base.Bold(true).Render(formatUnread(c.Unread))
+		unread = badge.Render(formatUnread(c.Unread))
 	case c.UnreadMark:
-		unread = base.Bold(true).Render("[•]")
+		unread = badge.Render("[•]")
 	}
 	var reaction string
 	if c.Reactions > 0 {
@@ -252,8 +259,9 @@ func (m *ChatListModel) View() string {
 	if w < 1 {
 		w = 1
 	}
-	// Subtract 1 for outer container safety and 4 for the selection + presence prefix.
-	const prefixW = 4
+	// Subtract 1 for outer container safety, 3 for the relative line number
+	// gutter ("%2d "), and 4 for the selection + presence prefix.
+	const prefixW = 7
 	inner := w - 1 - prefixW
 	if inner < 1 {
 		inner = 1
@@ -276,10 +284,12 @@ func (m *ChatListModel) View() string {
 		// — which is the presence dot, or the unread badge, or a highlighted
 		// title. On a selected row that reads as the highlight tearing halfway
 		// across, and on an unselected one as a hole in the canvas.
-		base := rowBase(i == m.cursor && m.focused, i == activeIdx, row.Muted, row.Unread > 0 || row.UnreadMark)
+		selected := i == m.cursor && m.focused
+		base := rowBase(selected, i == activeIdx, row.Muted, row.Unread > 0 || row.UnreadMark)
 
 		badge := rowIndicators(row, base)
 
+		rel := relNumPrefix(i, m.cursor, selected, base)
 		prefix := base.Render("    ")
 		if i == activeIdx {
 			prefix = base.Render("▶   ")
@@ -293,11 +303,28 @@ func (m *ChatListModel) View() string {
 			}
 		}
 
-		lines = append(lines, prefix+rowContent(row.Title, badge, inner, base, func(t string) string {
+		lines = append(lines, rel+prefix+rowContent(row.Title, badge, inner, base, func(t string) string {
 			return m.styleTitle(i, row.ID, t, base)
 		}))
 	}
 	return strings.Join(lines, "\n")
+}
+
+// relNumPrefix renders the Neovim-style relative distance gutter ("%2d ") from
+// cursor to row i, carrying base's background fill so no canvas hole appears.
+func relNumPrefix(i, cursor int, selected bool, base lipgloss.Style) string {
+	dist := i - cursor
+	if dist < 0 {
+		dist = -dist
+	}
+	if dist > 99 {
+		dist = 99
+	}
+	label := fmt.Sprintf("%2d ", dist)
+	if selected || dist == 0 {
+		return base.Bold(true).Render(label)
+	}
+	return base.Foreground(theme.T().TextMuted).Render(label)
 }
 
 // rowBase is a list row's own style: the selection fill under a focused
@@ -313,7 +340,7 @@ func rowBase(selected, active, muted, unread bool) lipgloss.Style {
 	case muted:
 		base = theme.S().MutedChat
 	case unread:
-		base = theme.S().BodyBold
+		base = theme.S().BodyBold.Foreground(theme.T().AccentInsert)
 	}
 	return base.Inline(true)
 }

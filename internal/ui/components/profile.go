@@ -3,6 +3,7 @@ package components
 import (
 	"image"
 	"strings"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -337,8 +338,10 @@ func (p *Profile) infoLines(innerW, avatarW int) []string {
 	if p.user.Username != "" {
 		identity = append(identity, dim.Render(truncate("@"+p.user.Username, textW)))
 	}
-	if p.user.Online {
+	if p.user.Online || p.user.Presence.IsOnline() {
 		identity = append(identity, online.Render("online"))
+	} else if label := p.user.Presence.Format(time.Now()); label != "" {
+		identity = append(identity, dim.Render(truncate(label, textW)))
 	}
 
 	lines := identity

@@ -160,6 +160,8 @@ func TestStatusBar_ChatNormalHints(t *testing.T) {
 	sb.SetActivePane("chat")
 	sb.SetMode(keys.ModeNormal)
 	view := strip(sb.View())
+	assert.Contains(t, view, "Shift+O viewer")
+	assert.Contains(t, view, "ctrl+p commands")
 	assert.Contains(t, view, "↑ select ↓")
 	assert.Contains(t, view, "PgUp/PgDn scroll")
 	assert.NotContains(t, view, "menu")
@@ -331,7 +333,7 @@ func TestStatusBar_VersionHiddenWhenNoRoom(t *testing.T) {
 
 	line := strip(sb.View())
 	assert.NotContains(t, line, "v1.2.3")
-	assert.Contains(t, line, "NAV", "left side must survive intact")
+	assert.Contains(t, line, "CHAT", "left side must survive intact")
 }
 
 func TestStatusBar_NoVersionSetRendersNothing(t *testing.T) {

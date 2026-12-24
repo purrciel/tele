@@ -13,7 +13,13 @@ func KnownActions() map[Action]bool {
 	return map[Action]bool{
 		// Pane focus / app (global).
 		ActionFocusFolders: true, ActionFocusChatList: true, ActionFocusChat: true,
-		ActionFocusPrev: true, ActionFocusNext: true, ActionToggleChatList: true, ActionQuit: true,
+		ActionFocusPrev: true, ActionFocusNext: true,
+		ActionFolderPrev: true, ActionFolderNext: true,
+		ActionFolder1: true, ActionFolder2: true, ActionFolder3: true,
+		ActionFolder4: true, ActionFolder5: true, ActionFolder6: true,
+		ActionFolder7: true, ActionFolder8: true, ActionFolder9: true,
+		ActionChatPrev: true, ActionChatNext: true,
+		ActionToggleChatList: true, ActionQuit: true,
 		ActionShowHelp: true, ActionCommandPalette: true, ActionShowSettings: true, ActionLogOut: true,
 		ActionReloadConfig: true, ActionReloadThemes: true,
 		// Navigation / scrolling.

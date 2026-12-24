@@ -16,6 +16,7 @@ type HistoryContents struct {
 	// there and not in a 1:1 chat.
 	IsGroup     bool
 	Online      bool
+	Presence    domain.Presence
 	Messages    []domain.Message
 	AnchorMsgID int
 	// HasOlder and HasNewer report what the window's run holds outside the
@@ -63,6 +64,10 @@ func BuildHistory(r Reader, w HistoryWindow) HistoryContents {
 		out.IsUser = chat.Peer.IsUser()
 		out.IsGroup = chat.Peer.IsGroup() || chat.Peer.IsChannel()
 		out.Online = chat.Online
+		out.Presence = chat.Presence
+		if out.Presence.Kind == domain.PresenceUnknown && chat.Online {
+			out.Presence = domain.Presence{Kind: domain.PresenceOnline}
+		}
 	}
 	// What is read, unread and half-written belongs to the history: a topic
 	// has its own, and the forum's say nothing about it.

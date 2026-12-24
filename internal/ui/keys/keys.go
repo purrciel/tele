@@ -23,6 +23,19 @@ const (
 	ActionFocusFolders   Action = "focus_folders"
 	ActionFocusPrev      Action = "focus_prev"
 	ActionFocusNext      Action = "focus_next"
+	ActionFolderPrev     Action = "folder_prev"
+	ActionFolderNext     Action = "folder_next"
+	ActionFolder1        Action = "folder_1"
+	ActionFolder2        Action = "folder_2"
+	ActionFolder3        Action = "folder_3"
+	ActionFolder4        Action = "folder_4"
+	ActionFolder5        Action = "folder_5"
+	ActionFolder6        Action = "folder_6"
+	ActionFolder7        Action = "folder_7"
+	ActionFolder8        Action = "folder_8"
+	ActionFolder9        Action = "folder_9"
+	ActionChatPrev       Action = "chat_prev"
+	ActionChatNext       Action = "chat_next"
 	ActionToggleChatList Action = "toggle_chat_list"
 	ActionQuit           Action = "quit"
 	ActionDismissToast   Action = "dismiss_toast"
@@ -60,6 +73,19 @@ func DefaultKeyMap() KeyMap {
 			"0":         ActionFocusFolders,
 			"1":         ActionFocusChatList,
 			"2":         ActionFocusChat,
+			"alt+left":  ActionFolderPrev,
+			"alt+right": ActionFolderNext,
+			"alt+1":     ActionFolder1,
+			"alt+2":     ActionFolder2,
+			"alt+3":     ActionFolder3,
+			"alt+4":     ActionFolder4,
+			"alt+5":     ActionFolder5,
+			"alt+6":     ActionFolder6,
+			"alt+7":     ActionFolder7,
+			"alt+8":     ActionFolder8,
+			"alt+9":     ActionFolder9,
+			"alt+up":    ActionChatPrev,
+			"alt+down":  ActionChatNext,
 			"z":         ActionToggleChatList,
 			"ctrl+b":    ActionToggleChatList,
 			"h":         ActionFocusPrev,
@@ -78,15 +104,25 @@ func DefaultKeyMap() KeyMap {
 			",":         ActionShowSettings,
 			"g L":       ActionLogOut,
 			// The chat pane binds / to its own search, which wins there (#132).
-			"/":   ActionChatSearch,
-			"g /": ActionMessageSearchAll,
+			// alt+/ always opens chat search from any main pane.
+			"/":     ActionChatSearch,
+			"alt+/": ActionChatSearch,
+			"g /":   ActionMessageSearchAll,
 		},
 		ContextFolders: {
-			"j":     ActionDown,
-			"k":     ActionUp,
-			"down":  ActionDown,
-			"up":    ActionUp,
-			"enter": ActionConfirm,
+			"j":      ActionDown,
+			"k":      ActionUp,
+			"down":   ActionDown,
+			"up":     ActionUp,
+			"home":   ActionGoTop,
+			"end":    ActionGoBottom,
+			"G":      ActionGoBottom,
+			"g g":    ActionGoTop,
+			"pgdown": ActionScrollHalfDown,
+			"pgup":   ActionScrollHalfUp,
+			"ctrl+d": ActionScrollHalfDown,
+			"ctrl+u": ActionScrollHalfUp,
+			"enter":  ActionConfirm,
 		},
 		ContextChatList: {
 			"j":      ActionDown,

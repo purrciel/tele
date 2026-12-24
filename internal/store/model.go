@@ -61,6 +61,7 @@ type Event struct {
 	ReactionEmoji string
 	ReactionDate  time.Time
 	Online        bool
+	Presence      domain.Presence
 	TypingAction  domain.TypingAction
 	Muted         bool
 	// Draft carries the new draft text for EventDraftMessage.

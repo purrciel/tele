@@ -289,9 +289,14 @@ func setupDispatcher(
 	})
 
 	dispatcher.OnUserStatus(func(ctx context.Context, e tg.Entities, upd *tg.UpdateUserStatus) error {
-		_, online := upd.Status.(*tg.UserStatusOnline)
+		presence := convertUserStatus(upd.Status, false, false)
 		select {
-		case droppable <- store.Event{Kind: store.EventUserPresence, ChatID: upd.UserID, Online: online}:
+		case droppable <- store.Event{
+			Kind:     store.EventUserPresence,
+			ChatID:   upd.UserID,
+			Online:   presence.IsOnline(),
+			Presence: presence,
+		}:
 		default:
 			logDrop("user_presence")
 		}

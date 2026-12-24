@@ -138,11 +138,12 @@ func buildUser(userID int64, full *tg.UsersUserFull) domain.User {
 		if !ok || u.ID != userID {
 			continue
 		}
-		_, isOnline := u.Status.(*tg.UserStatusOnline)
+		presence := convertUserStatus(u.Status, u.Bot, u.Self)
 		out.Username = u.Username
 		out.FirstName = u.FirstName
 		out.LastName = u.LastName
-		out.Online = isOnline
+		out.Online = presence.IsOnline()
+		out.Presence = presence
 		out.IsBot = u.Bot
 		out.IsContact = u.Contact
 		out.IsMutualContact = u.MutualContact

@@ -109,8 +109,9 @@ func (m *TopicListModel) View() string {
 		return theme.S().Body.Render("No topics yet")
 	}
 	start, end := m.visibleRange()
-	// Subtract 1 for outer container safety and 4 for the selection + marker prefix.
-	const prefixW = 4
+	// Subtract 1 for outer container safety, 3 for the relative line number
+	// gutter, and 4 for the selection + marker prefix.
+	const prefixW = 7
 	inner := max(max(m.width, 1)-1-prefixW, 1)
 
 	activeIdx := m.ActiveIdx()
@@ -121,7 +122,9 @@ func (m *TopicListModel) View() string {
 			lines = append(lines, "")
 			continue
 		}
-		base := rowBase(i == m.cursor && m.focused, i == activeIdx, row.Muted, row.Unread > 0)
+		selected := i == m.cursor && m.focused
+		base := rowBase(selected, i == activeIdx, row.Muted, row.Unread > 0)
+		rel := relNumPrefix(i, m.cursor, selected, base)
 		lead := "  "
 		if i == activeIdx {
 			lead = "▶ "
@@ -132,7 +135,7 @@ func (m *TopicListModel) View() string {
 			marker = "-"
 			titleBase = base.Foreground(theme.T().TextMuted)
 		}
-		prefix := base.Render(lead) + titleBase.Render(marker) + base.Render(" ")
+		prefix := rel + base.Render(lead) + titleBase.Render(marker) + base.Render(" ")
 		badge := topicIndicators(row, base)
 		id := int64(row.ID)
 		lines = append(lines, prefix+rowContent(TopicTitle(row), badge, inner, base, func(t string) string {

@@ -25,11 +25,13 @@ func TestTitlesStayWithinRow(t *testing.T) {
 }
 
 func TestFolderTitlesStayWithinRow(t *testing.T) {
-	for width := 12; width <= 30; width++ {
-		m := NewFoldersModel()
-		m.SetSize(width, 10)
-		m.SetUnreadCounts(map[int]int{1: 100})
-		row := m.formatEntry(domain.FolderFilter{ID: 1, Title: "2\U0000FE0F\U000020E3 " + strings.Repeat("Folder ", 10)}, false)
-		require.Equal(t, width, lipgloss.Width(row), "width %d", width)
+	for _, idx := range []int{0, 1, 9} {
+		for width := 12; width <= 30; width++ {
+			m := NewFoldersModel()
+			m.SetSize(width, 10)
+			m.SetUnreadCounts(map[int]int{1: 100})
+			row := m.formatEntry(idx, domain.FolderFilter{ID: 1, Title: "2\U0000FE0F\U000020E3 " + strings.Repeat("Folder ", 10)}, false)
+			require.Equal(t, width, lipgloss.Width(row), "idx %d width %d", idx, width)
+		}
 	}
 }

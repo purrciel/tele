@@ -358,6 +358,28 @@ func peerIDFromPeer(peer tg.PeerClass) int64 {
 	return 0
 }
 
+func convertUserStatus(status tg.UserStatusClass, isBot, isSelf bool) domain.Presence {
+	if isBot || isSelf || status == nil {
+		return domain.Presence{}
+	}
+	switch s := status.(type) {
+	case *tg.UserStatusOnline:
+		return domain.Presence{Kind: domain.PresenceOnline}
+	case *tg.UserStatusOffline:
+		return domain.Presence{Kind: domain.PresenceOffline, LastSeen: time.Unix(int64(s.WasOnline), 0)}
+	case *tg.UserStatusRecently:
+		return domain.Presence{Kind: domain.PresenceRecently}
+	case *tg.UserStatusLastWeek:
+		return domain.Presence{Kind: domain.PresenceLastWeek}
+	case *tg.UserStatusLastMonth:
+		return domain.Presence{Kind: domain.PresenceLastMonth}
+	case *tg.UserStatusEmpty:
+		return domain.Presence{Kind: domain.PresenceLongAgo}
+	default:
+		return domain.Presence{}
+	}
+}
+
 func convertUser(u *tg.User) (domain.Chat, bool) {
 	if u == nil {
 		return domain.Chat{}, false
@@ -371,7 +393,7 @@ func convertUser(u *tg.User) (domain.Chat, bool) {
 			name = fmt.Sprintf("User %d", u.ID)
 		}
 	}
-	_, isOnline := u.Status.(*tg.UserStatusOnline)
+	presence := convertUserStatus(u.Status, u.Bot, u.Self)
 	return domain.Chat{
 		ID:        u.ID,
 		Title:     name,
@@ -379,7 +401,8 @@ func convertUser(u *tg.User) (domain.Chat, bool) {
 		Peer:      domain.Peer{ID: u.ID, Type: domain.PeerUser, AccessHash: u.AccessHash},
 		IsContact: u.Contact,
 		IsBot:     u.Bot,
-		Online:    isOnline,
+		Online:    presence.IsOnline(),
+		Presence:  presence,
 	}, true
 }
 

@@ -23,6 +23,9 @@ func Apply(s *State, evt store.Event) (Change, bool) {
 	case store.EventDeleteMessages:
 		return s.ApplyDelete(evt.ChatID, evt.MsgIDs)
 	case store.EventUserPresence:
+		if evt.Presence.Kind != 0 {
+			return s.ApplyUserPresence(evt.ChatID, evt.Presence)
+		}
 		return s.ApplyPresence(evt.ChatID, evt.Online)
 	case store.EventMuteUpdate:
 		return s.ApplyMute(evt.ChatID, evt.Muted)

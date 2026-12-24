@@ -53,11 +53,29 @@ func TestDefaultKeyMap_ContextSearch(t *testing.T) {
 func TestDefaultKeyMap_Searches(t *testing.T) {
 	km := keys.DefaultKeyMap()
 	assert.Equal(t, keys.ActionChatSearch, km.Resolve(keys.ContextGlobal, "/"))
+	assert.Equal(t, keys.ActionChatSearch, km.Resolve(keys.ContextGlobal, "alt+/"))
 	assert.Equal(t, keys.ActionChatSearch, km.Resolve(keys.ContextChatList, "/"), "the chat list takes / from global")
 	assert.Equal(t, keys.ActionChatSearch, km.Resolve(keys.ContextFolders, "/"), "the folders take / from global")
 	assert.Equal(t, keys.ActionMessageSearch, km.Resolve(keys.ContextChat, "/"))
+	assert.Equal(t, keys.ActionChatSearch, km.Resolve(keys.ContextChat, "alt+/"), "alt+/ reaches chat search from chat pane")
 	assert.Equal(t, keys.ActionMessageSearchAll, km.Resolve(keys.ContextGlobal, "g /"))
 	assert.Equal(t, keys.ActionToggleScope, km.Resolve(keys.ContextSearch, "tab"))
+}
+
+func TestDefaultKeyMap_FolderAndAdjacentChatShortcuts(t *testing.T) {
+	km := keys.DefaultKeyMap()
+	assert.Equal(t, keys.ActionFolderPrev, km.Resolve(keys.ContextGlobal, "alt+left"))
+	assert.Equal(t, keys.ActionFolderNext, km.Resolve(keys.ContextGlobal, "alt+right"))
+	assert.Equal(t, keys.ActionFolder1, km.Resolve(keys.ContextGlobal, "alt+1"))
+	assert.Equal(t, keys.ActionFolder9, km.Resolve(keys.ContextGlobal, "alt+9"))
+	assert.Equal(t, keys.ActionChatPrev, km.Resolve(keys.ContextGlobal, "alt+up"))
+	assert.Equal(t, keys.ActionChatNext, km.Resolve(keys.ContextGlobal, "alt+down"))
+
+	// Folders pane supports Home, End, PgUp, PgDn.
+	assert.Equal(t, keys.ActionGoTop, km.Resolve(keys.ContextFolders, "home"))
+	assert.Equal(t, keys.ActionGoBottom, km.Resolve(keys.ContextFolders, "end"))
+	assert.Equal(t, keys.ActionScrollHalfUp, km.Resolve(keys.ContextFolders, "pgup"))
+	assert.Equal(t, keys.ActionScrollHalfDown, km.Resolve(keys.ContextFolders, "pgdown"))
 }
 
 func TestDefaultKeyMap_ContextComposer(t *testing.T) {
